@@ -8,7 +8,21 @@ import {
 } from '../types/ai';
 import { generateMockAutoFill, generateMockMicroStory } from './mockService';
 
-const DEFAULT_MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const DEFAULT_MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
+
+const DEPRECATED_MODELS = new Set([
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
+]);
+
+const FALLBACK_MODELS = [
+  'gemini-flash-lite-latest',
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-flash-latest',
+];
 
 export interface DynamicGeminiConfig {
   model?: string;
@@ -23,6 +37,63 @@ function getGeminiClient(overrideApiKey?: string): GoogleGenAI | null {
   return new GoogleGenAI({ apiKey });
 }
 
+function buildModelCandidates(requestedModel?: string): string[] {
+  const preferred = requestedModel?.trim() || DEFAULT_MODEL_NAME;
+  const list: string[] = [];
+
+  // Jika model yang diminta sudah deprecated (404), dahulukan model aktif yang stabil
+  if (preferred && !DEPRECATED_MODELS.has(preferred)) {
+    list.push(preferred);
+  }
+
+  for (const m of FALLBACK_MODELS) {
+    if (!list.includes(m)) {
+      list.push(m);
+    }
+  }
+
+  return list;
+}
+
+function parseJsonSafely<T>(rawText: string): T {
+  const trimmed = rawText.trim();
+  const cleaned = trimmed
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned) as T;
+}
+
+async function generateWithFallback(
+  client: GoogleGenAI,
+  models: string[],
+  contents: string,
+  config: Record<string, unknown>
+): Promise<string> {
+  let lastError: unknown = null;
+
+  for (const model of models) {
+    try {
+      const response = await client.models.generateContent({
+        model,
+        contents,
+        config,
+      });
+
+      if (response.text && response.text.trim()) {
+        return response.text;
+      }
+      throw new Error(`Empty response from ${model}`);
+    } catch (error) {
+      lastError = error;
+      const errMsg = error instanceof Error ? error.message : 'Unknown error';
+      console.warn(`[Gemini Fallback] Model "${model}" gagal (${errMsg.slice(0, 120)}), mencoba model berikutnya...`);
+    }
+  }
+
+  throw lastError || new Error('Semua model Gemini gagal merespons.');
+}
+
 export async function generateAutoFill(
   word: string,
   context: AutoFillContext = 'daily',
@@ -30,7 +101,7 @@ export async function generateAutoFill(
 ): Promise<AutoFillResponse> {
   const cleanedWord = word.trim();
   const client = getGeminiClient(runtimeConfig?.apiKey);
-  const modelName = runtimeConfig?.model?.trim() || DEFAULT_MODEL_NAME;
+  const modelCandidates = buildModelCandidates(runtimeConfig?.model);
 
   if (!client) {
     return generateMockAutoFill(cleanedWord, context);
@@ -42,57 +113,50 @@ export async function generateAutoFill(
     academic: 'konteks akademik, riset, dan tulisan ilmiah (academic)',
   };
 
-  try {
-    const response = await client.models.generateContent({
-      model: modelName,
-      contents: `Kamu adalah guru bahasa Inggris profesional untuk pembelajar Indonesia.
-Berikan informasi kosa kata yang akurat, ringkas, dan mudah dipahami untuk kata bahasa Inggris: "${cleanedWord}".
+  const prompt = `Kamu adalah guru bahasa Inggris profesional untuk pembelajar Indonesia.
+Berikan informasi kosa kata yang akurat, ringkas, dan mudah dipahami untuk kata atau frasa bahasa Inggris: "${cleanedWord}".
 Fokus konteks contoh kalimat: ${contextLabel[context]}.
 
-Aturan:
-- "word": penulisan kata bahasa Inggris yang benar (kapital di huruf pertama).
+Aturan WAJIB:
+- "word": penulisan kata/frasa bahasa Inggris yang benar (kapital di huruf pertama).
 - "phonetic": transkripsi IPA yang akurat (misal /rɪˈzɪl.jənt/).
 - "part_of_speech": jenis kata dalam bahasa Inggris (noun, verb, adjective, adverb, idiom, phrasal verb).
-- "meaning_id": arti bahasa Indonesia yang natural, jelas, dan langsung pada intinya.
+- "meaning_id": arti dalam bahasa Indonesia yang akurat, natural, jelas, dan langsung pada intinya.
 - "synonyms": 3 sampai 4 sinonim bahasa Inggris yang relevan.
-- "examples": tepat 2 contoh kalimat bahasa Inggris alami yang mengandung kata "${cleanedWord}" beserta terjemahan bahasa Indonesia yang natural.`,
-      config: {
-        temperature: 0.3,
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            word: { type: Type.STRING },
-            phonetic: { type: Type.STRING },
-            part_of_speech: { type: Type.STRING },
-            meaning_id: { type: Type.STRING },
-            synonyms: {
-              type: Type.ARRAY,
-              items: { type: Type.STRING },
-            },
-            examples: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  en: { type: Type.STRING },
-                  id: { type: Type.STRING },
-                },
-                required: ['en', 'id'],
+- "examples": tepat 2 contoh kalimat bahasa Inggris alami yang menggunakan "${cleanedWord}" beserta terjemahan bahasa Indonesia yang natural dan akurat.`;
+
+  try {
+    const text = await generateWithFallback(client, modelCandidates, prompt, {
+      temperature: 0.3,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          word: { type: Type.STRING },
+          phonetic: { type: Type.STRING },
+          part_of_speech: { type: Type.STRING },
+          meaning_id: { type: Type.STRING },
+          synonyms: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING },
+          },
+          examples: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                en: { type: Type.STRING },
+                id: { type: Type.STRING },
               },
+              required: ['en', 'id'],
             },
           },
-          required: ['word', 'phonetic', 'part_of_speech', 'meaning_id', 'synonyms', 'examples'],
         },
+        required: ['word', 'phonetic', 'part_of_speech', 'meaning_id', 'synonyms', 'examples'],
       },
     });
 
-    const text = response.text;
-    if (!text) {
-      throw new Error('Empty response from Gemini API');
-    }
-
-    const parsed = JSON.parse(text) as AutoFillResponse;
+    const parsed = parseJsonSafely<AutoFillResponse>(text);
     return {
       word: parsed.word || cleanedWord,
       phonetic: parsed.phonetic || '',
@@ -104,7 +168,7 @@ Aturan:
     };
   } catch (error) {
     console.error(
-      '[AI Auto-Fill] Gemini error, falling back to mock:',
+      '[AI Auto-Fill] Semua model Gemini gagal, fallback ke mock:',
       error instanceof Error ? error.message : 'Unknown Gemini error'
     );
     return generateMockAutoFill(cleanedWord, context);
@@ -117,7 +181,7 @@ export async function generateMicroStory(
   runtimeConfig?: DynamicGeminiConfig
 ): Promise<MicroStoryResponse> {
   const client = getGeminiClient(runtimeConfig?.apiKey);
-  const modelName = runtimeConfig?.model?.trim() || DEFAULT_MODEL_NAME;
+  const modelCandidates = buildModelCandidates(runtimeConfig?.model);
 
   if (!client) {
     return generateMockMicroStory(words, level);
@@ -133,10 +197,7 @@ export async function generateMicroStory(
     advanced: 'C1 (kaya ekspresi idiomatis dan nuansa bahasa yang elegan namun tetap enak dibaca)',
   };
 
-  try {
-    const response = await client.models.generateContent({
-      model: modelName,
-      contents: `Kamu adalah penulis cerita edukatif bahasa Inggris untuk pembelajar Indonesia.
+  const prompt = `Kamu adalah penulis cerita edukatif bahasa Inggris untuk pembelajar Indonesia.
 Buat satu micro-story pendek (120-180 kata) dalam bahasa Inggris yang menarik, hangat, dan mudah diingat dengan level ${levelGuide[level]}.
 
 WAJIB masukkan SELURUH kata target berikut secara persis dan natural ke dalam "story_en":
@@ -149,40 +210,36 @@ Aturan:
 - "highlighted_words": daftar setiap kata target dengan:
   - "word": kata target persis seperti yang muncul di story_en
   - "meaning_id": arti bahasa Indonesia
-  - "context_note": catatan singkat (1 kalimat bahasa Indonesia) menjelaskan nuansa penggunaan kata tersebut di dalam cerita ini.`,
-      config: {
-        temperature: 0.7,
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            title: { type: Type.STRING },
-            story_en: { type: Type.STRING },
-            story_id: { type: Type.STRING },
-            highlighted_words: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  word: { type: Type.STRING },
-                  meaning_id: { type: Type.STRING },
-                  context_note: { type: Type.STRING },
-                },
-                required: ['word', 'meaning_id', 'context_note'],
+  - "context_note": catatan singkat (1 kalimat bahasa Indonesia) menjelaskan nuansa penggunaan kata tersebut di dalam cerita ini.`;
+
+  try {
+    const text = await generateWithFallback(client, modelCandidates, prompt, {
+      temperature: 0.7,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          title: { type: Type.STRING },
+          story_en: { type: Type.STRING },
+          story_id: { type: Type.STRING },
+          highlighted_words: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                word: { type: Type.STRING },
+                meaning_id: { type: Type.STRING },
+                context_note: { type: Type.STRING },
               },
+              required: ['word', 'meaning_id', 'context_note'],
             },
           },
-          required: ['title', 'story_en', 'story_id', 'highlighted_words'],
         },
+        required: ['title', 'story_en', 'story_id', 'highlighted_words'],
       },
     });
 
-    const text = response.text;
-    if (!text) {
-      throw new Error('Empty response from Gemini API');
-    }
-
-    const parsed = JSON.parse(text) as MicroStoryResponse;
+    const parsed = parseJsonSafely<MicroStoryResponse>(text);
     return {
       title: parsed.title || 'Contextual Micro-Story',
       story_en: parsed.story_en || '',
@@ -192,7 +249,7 @@ Aturan:
     };
   } catch (error) {
     console.error(
-      '[AI Micro-Story] Gemini error, falling back to mock:',
+      '[AI Micro-Story] Semua model Gemini gagal, fallback ke mock:',
       error instanceof Error ? error.message : 'Unknown Gemini error'
     );
     return generateMockMicroStory(words, level);

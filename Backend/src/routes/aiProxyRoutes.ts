@@ -50,14 +50,20 @@ router.post('/auto-fill', async (req: Request, res: Response) => {
       return;
     }
 
-    // 2. Cek Global Vocab Cache (untuk konteks daily)
+    // 2. Cek Global Vocab Cache (untuk konteks daily) — abaikan jika entry cache lama berisi teks mock pratinjau
     const { data: cachedEntry } = await supabaseAdmin
       .from('vocab_cache')
       .select('*')
       .eq('word', normalizedKey)
       .maybeSingle();
 
-    if (cachedEntry && context === 'daily') {
+    const isPoisonedMockCache = Boolean(
+      cachedEntry?.meaning_id &&
+        (cachedEntry.meaning_id.includes('mode pratinjau') ||
+          cachedEntry.meaning_id.includes('GEMINI_API_KEY'))
+    );
+
+    if (cachedEntry && !isPoisonedMockCache && context === 'daily') {
       await Promise.all([
         incrementAutoFillUsage(userId),
         logAiUsage(userId, 'auto_fill', true),
@@ -86,13 +92,13 @@ router.post('/auto-fill', async (req: Request, res: Response) => {
     );
     const aiResult = await requestAIAutoFill(word, context, runtimeConfig);
 
-    // 4. Simpan ke global vocab_cache + catat penggunaan
+    // 4. Simpan ke global vocab_cache HANYA jika benar-benar dari Gemini (bukan mock fallback)
     const tasks: Array<Promise<unknown>> = [
       incrementAutoFillUsage(userId),
       logAiUsage(userId, 'auto_fill', false),
     ];
 
-    if (context === 'daily' && aiResult.meaning_id) {
+    if (context === 'daily' && aiResult.source === 'gemini' && aiResult.meaning_id) {
       tasks.push(
         Promise.resolve(
           supabaseAdmin.from('vocab_cache').upsert(

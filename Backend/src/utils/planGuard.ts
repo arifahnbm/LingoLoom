@@ -8,7 +8,7 @@ export const AI_MAINTENANCE_MESSAGE =
 export const DEFAULT_APP_SETTINGS: AppSettingsRow = {
   id: 1,
   ai_enabled: true,
-  ai_model: 'gemini-2.5-flash',
+  ai_model: 'gemini-flash-lite-latest',
   encrypted_gemini_api_key: null,
   free_autofill_daily_limit: Number(process.env.FREE_DAILY_AUTOFILL_LIMIT) || 5,
   free_story_weekly_limit: Number(process.env.FREE_WEEKLY_STORY_LIMIT) || 1,
@@ -48,7 +48,7 @@ export function resolveAiRuntimeConfig(
   model: string;
   apiKey?: string;
 } {
-  const model = settings.ai_model?.trim() || 'gemini-2.5-flash';
+  const model = settings.ai_model?.trim() || 'gemini-flash-lite-latest';
 
   const encryptedSource = userEncryptedApiKey || settings.encrypted_gemini_api_key;
   if (!encryptedSource) {
