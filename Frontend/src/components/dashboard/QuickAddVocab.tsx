@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { TactileButton } from '@/components/ui/TactileButton';
+import { ModernSelect } from '@/components/ui/ModernSelect';
 import { ApiError, lingoloopApi } from '@/lib/api';
 import { speakEnglish } from '@/lib/speech';
 import {
@@ -230,16 +231,17 @@ export function QuickAddVocab({
           )}
         </div>
 
-        <select
+        <ModernSelect
           value={context}
-          onChange={(e) => setContext(e.target.value as AutoFillContext)}
-          aria-label="Konteks contoh kalimat"
-          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-        >
-          <option value="daily">Konteks: Harian</option>
-          <option value="work">Konteks: Kerja</option>
-          <option value="academic">Konteks: Akademik</option>
-        </select>
+          onChange={(val) => setContext(val as AutoFillContext)}
+          ariaLabel="Konteks contoh kalimat"
+          className="w-full md:w-48"
+          options={[
+            { value: 'daily', label: 'Konteks: Harian' },
+            { value: 'work', label: 'Konteks: Kerja' },
+            { value: 'academic', label: 'Konteks: Akademik' },
+          ]}
+        />
 
         <TactileButton
           type="button"
@@ -422,17 +424,16 @@ export function QuickAddVocab({
                 Simpan ke Deck:
               </label>
               {decks.length > 0 ? (
-                <select
+                <ModernSelect
                   value={selectedDeckId}
-                  onChange={(e) => setSelectedDeckId(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none"
-                >
-                  {decks.map((deck) => (
-                    <option key={deck.id} value={deck.id}>
-                      {deck.title} ({deck.total_cards} kata)
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedDeckId}
+                  ariaLabel="Pilih Deck tujuan"
+                  className="min-w-[210px]"
+                  options={decks.map((deck) => ({
+                    value: deck.id,
+                    label: `${deck.title} (${deck.total_cards} kata)`,
+                  }))}
+                />
               ) : (
                 <button
                   type="button"

@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { TactileButton } from '@/components/ui/TactileButton';
+import { ModernSelect } from '@/components/ui/ModernSelect';
 import { tokenizeStory } from '@/lib/highlight';
 import { speakEnglish, stopSpeaking } from '@/lib/speech';
 import { HighlightedWord, MicroStory, SpeechAccent } from '@/types/lingoloop';
@@ -61,9 +62,9 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
   };
 
   return (
-    <article className="tactile-card overflow-hidden">
+    <article className="tactile-card">
       {/* Mini Audio Player Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-7">
         <div className="flex flex-wrap items-center gap-2.5">
           <TactileButton
             type="button"
@@ -103,16 +104,18 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
           </div>
 
           {/* Speed selector */}
-          <select
-            value={rate}
-            onChange={(e) => setRate(Number(e.target.value))}
-            aria-label="Kecepatan audio cerita"
-            className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 focus:border-indigo-500 focus:outline-none"
-          >
-            <option value={0.8}>0.8x Lambat</option>
-            <option value={0.95}>1.0x Normal</option>
-            <option value={1.15}>1.15x Cepat</option>
-          </select>
+          <ModernSelect
+            value={String(rate)}
+            onChange={(val) => setRate(Number(val))}
+            ariaLabel="Kecepatan audio cerita"
+            size="sm"
+            className="w-36"
+            options={[
+              { value: '0.8', label: '0.8x Lambat' },
+              { value: '0.95', label: '1.0x Normal' },
+              { value: '1.15', label: '1.15x Cepat' },
+            ]}
+          />
         </div>
 
         <TactileButton

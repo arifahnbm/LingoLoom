@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AppNavbar } from '@/components/ui/AppNavbar';
 import { TactileButton } from '@/components/ui/TactileButton';
+import { ModernSelect } from '@/components/ui/ModernSelect';
 import { InteractiveStoryReader } from '@/components/stories/InteractiveStoryReader';
 import { createClient } from '@/lib/supabase/client';
 import { ApiError, lingoloopApi } from '@/lib/api';
@@ -125,7 +126,7 @@ export default function StoriesPage() {
         {/* Hero Generator Banner */}
         <section className="tactile-card bg-gradient-to-r from-white via-violet-50/40 to-blue-50/50 p-6 sm:p-7">
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
                   <Sparkles className="h-3.5 w-3.5 text-violet-600" />
@@ -145,28 +146,31 @@ export default function StoriesPage() {
               </p>
             </div>
 
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-              <select
+            <div className="flex w-full shrink-0 flex-col gap-2.5 sm:flex-row sm:items-center lg:w-64 lg:flex-col lg:items-stretch">
+              <ModernSelect
                 value={level}
-                onChange={(e) => setLevel(e.target.value as StoryLevel)}
-                aria-label="Tingkat kesulitan cerita"
-                className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              >
-                <option value="beginner">Level: Pemula (A2–B1)</option>
-                <option value="intermediate">Level: Menengah (B1–B2)</option>
-                <option value="advanced">Level: Mahir (C1)</option>
-              </select>
+                onChange={(val) => setLevel(val as StoryLevel)}
+                ariaLabel="Tingkat kesulitan cerita"
+                className="w-full"
+                options={[
+                  { value: 'beginner', label: 'Level: Pemula (A2–B1)' },
+                  { value: 'intermediate', label: 'Level: Menengah (B1–B2)' },
+                  { value: 'advanced', label: 'Level: Mahir (C1)' },
+                ]}
+              />
 
               <TactileButton
                 type="button"
                 variant="primary"
-                size="lg"
+                size="md"
+                fullWidth
                 onClick={handleGenerateStory}
                 disabled={generating}
-                className="shrink-0"
               >
-                <Wand2 className={`h-4 w-4 ${generating ? 'animate-spin' : ''}`} />
-                {generating ? 'Merangkai Cerita AI...' : 'Buat Cerita dari Kata Sulitku'}
+                <Wand2 className={`h-4 w-4 shrink-0 ${generating ? 'animate-spin' : ''}`} />
+                <span className="truncate">
+                  {generating ? 'Merangkai Cerita AI...' : 'Buat Cerita dari Kata Sulitku'}
+                </span>
               </TactileButton>
             </div>
           </div>
