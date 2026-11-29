@@ -15,6 +15,8 @@ import {
 import { Logo } from '@/components/ui/Logo';
 import { DemoFlashcard } from '@/components/landing/DemoFlashcard';
 
+const SHOW_PRICING = false;
+
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#FFFDF9] text-slate-800">
@@ -30,12 +32,14 @@ export default function LandingPage() {
             >
               Fitur
             </a>
-            <a
-              href="#harga"
-              className="text-sm font-extrabold text-slate-600 transition-colors hover:text-[#58CC02]"
-            >
-              Harga
-            </a>
+            {SHOW_PRICING && (
+              <a
+                href="#harga"
+                className="text-sm font-extrabold text-slate-600 transition-colors hover:text-[#58CC02]"
+              >
+                Harga
+              </a>
+            )}
           </nav>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -256,8 +260,9 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Pricing Section */}
-        <section id="harga" className="px-4 py-20 sm:px-6">
+        {/* Pricing Section (disembunyikan sementara lewat SHOW_PRICING) */}
+        {SHOW_PRICING && (
+          <section id="harga" className="px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-5xl">
             <div className="mx-auto max-w-2xl text-center">
               <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-emerald-700">
@@ -358,6 +363,7 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+        )}
       </main>
 
       {/* Footer */}
