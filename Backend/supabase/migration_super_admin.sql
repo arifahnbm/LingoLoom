@@ -40,10 +40,10 @@ DECLARE
 BEGIN
   jwt_role := current_setting('request.jwt.claim.role', true);
 
-  -- Hanya service_role (Backend) atau superuser SQL Editor (postgres/supabase_admin)
-  -- yang diizinkan mengubah kolom role, plan, atau plan_expires_at.
+  -- Hanya service_role (Backend JWT maupun sb_secret_...) atau superuser SQL Editor
+  -- yang diizinkan mengubah kolom role, plan, plan_expires_at, atau encrypted_gemini_api_key.
   IF jwt_role IS DISTINCT FROM 'service_role'
-     AND current_user NOT IN ('postgres', 'supabase_admin') THEN
+     AND current_user NOT IN ('service_role', 'postgres', 'supabase_admin') THEN
     IF NEW.role IS DISTINCT FROM OLD.role
        OR NEW.plan IS DISTINCT FROM OLD.plan
        OR NEW.plan_expires_at IS DISTINCT FROM OLD.plan_expires_at
