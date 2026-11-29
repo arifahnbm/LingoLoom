@@ -20,6 +20,7 @@ export interface Profile {
   role: UserRole;
   plan: UserPlan;
   plan_expires_at: string | null;
+  encrypted_gemini_api_key?: string | null;
   streak_count: number;
   last_study_date: string | null;
   ai_autofill_used_today: number;

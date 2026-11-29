@@ -29,9 +29,11 @@ router.get('/', async (req: Request, res: Response) => {
       (c) => (c.repetitions || 0) >= 2 && (c.interval_days || 0) >= 6
     ).length;
 
+    const { encrypted_gemini_api_key: _hiddenKey, ...safeProfile } = profile;
+
     res.json({
       profile: {
-        ...profile,
+        ...safeProfile,
         role: profile.role || 'user',
         plan: effectivePlan,
         plan_expires_at: effectivePlan === 'pro' ? profile.plan_expires_at || null : null,

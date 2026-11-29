@@ -9,6 +9,7 @@ import {
   Crown,
   Database,
   KeyRound,
+  LogOut,
   Power,
   Receipt,
   RefreshCw,
@@ -21,11 +22,18 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
-import { AppNavbar } from '@/components/ui/AppNavbar';
+import { Logo } from '@/components/ui/Logo';
 import { TactileButton } from '@/components/ui/TactileButton';
 import { ManageSubscriptionModal } from '@/components/admin/ManageSubscriptionModal';
+import { ManageUserApiKeyModal } from '@/components/admin/ManageUserApiKeyModal';
 import { createClient } from '@/lib/supabase/client';
-import { ApiError, lingoloopApi } from '@/lib/api';
+import {
+  ApiError,
+  clearAdminSession,
+  getAdminEmail,
+  getAdminToken,
+  lingoloopApi,
+} from '@/lib/api';
 import {
   AdminStats,
   AdminTransactionItem,
@@ -92,7 +100,9 @@ export default function SuperAdminPage() {
   const router = useRouter();
   const [authorized, setAuthorized] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [authError, setAuthError] = useState('');
   const [overview, setOverview] = useState<ProfileOverviewResponse | null>(null);
+  const [adminEmail, setAdminEmail] = useState<string>('');
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -106,6 +116,7 @@ export default function SuperAdminPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [planFilter, setPlanFilter] = useState<UserPlanFilter>('all');
   const [selectedUser, setSelectedUser] = useState<AdminUserItem | null>(null);
+  const [selectedUserForApiKey, setSelectedUserForApiKey] = useState<AdminUserItem | null>(null);
 
   // Tab 3: Transactions
   const [transactions, setTransactions] = useState<AdminTransactionItem[]>([]);
@@ -163,16 +174,25 @@ export default function SuperAdminPage() {
     syncSettingsForm(settingsRes.settings);
   }, []);
 
-  // Route Guard: cek sesi login & role === 'super_admin'
+  // Route Guard: cek token Super Admin khusus (.env login) atau sesi Supabase super_admin
   useEffect(() => {
     let active = true;
 
     async function verifyAndLoad() {
       try {
+        const storedAdminToken = getAdminToken();
+        if (storedAdminToken) {
+          setAdminEmail(getAdminEmail() || 'Super Admin');
+          await loadAllAdminData();
+          if (!active) return;
+          setAuthorized(true);
+          return;
+        }
+
         const supabase = createClient();
         const { data: sessionData } = await supabase.auth.getSession();
         if (!sessionData.session) {
-          router.replace('/login');
+          router.replace('/admin/login');
           return;
         }
 
@@ -180,29 +200,27 @@ export default function SuperAdminPage() {
         if (!active) return;
 
         if (profileRes.profile.role !== 'super_admin') {
-          router.replace('/dashboard');
+          router.replace('/admin/login');
           return;
         }
 
         setOverview(profileRes);
+        setAdminEmail(profileRes.profile.email);
         await loadAllAdminData();
         if (!active) return;
 
         setAuthorized(true);
       } catch (err) {
         if (!active) return;
-        if (err instanceof ApiError && err.status === 401) {
-          router.replace('/login');
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          clearAdminSession();
+          router.replace('/admin/login');
           return;
         }
-        if (err instanceof ApiError && err.status === 403) {
-          router.replace('/dashboard');
-          return;
-        }
-        showToast(
-          'error',
-          err instanceof Error ? err.message : 'Gagal memuat Panel Super Admin.'
-        );
+        const msg =
+          err instanceof Error ? err.message : 'Gagal memuat Panel Super Admin.';
+        setAuthError(msg);
+        showToast('error', msg);
       } finally {
         if (active) setCheckingAuth(false);
       }
@@ -333,16 +351,49 @@ export default function SuperAdminPage() {
   if (checkingAuth || !authorized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50/70 p-6">
-        <div className="tactile-card flex flex-col items-center gap-3 px-8 py-7 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-            <ShieldCheck className="h-6 w-6 animate-pulse" />
+        <div className="tactile-card flex max-w-md flex-col items-center gap-3 px-8 py-7 text-center">
+          <div
+            className={`flex h-12 w-12 items-center justify-center rounded-xl ${
+              authError ? 'bg-rose-50 text-rose-600' : 'bg-indigo-50 text-indigo-600'
+            }`}
+          >
+            {authError ? (
+              <AlertTriangle className="h-6 w-6" />
+            ) : (
+              <ShieldCheck className="h-6 w-6 animate-pulse" />
+            )}
           </div>
           <p className="text-base font-bold text-slate-900">
-            Memverifikasi akses Super Admin...
+            {authError ? 'Gagal Memuat Panel Super Admin' : 'Memverifikasi akses Super Admin...'}
           </p>
           <p className="text-xs font-medium text-slate-500">
-            Hanya akun dengan otorisasi super_admin yang dapat membuka panel ini.
+            {authError ||
+              'Hanya akun dengan otorisasi super_admin yang dapat membuka panel ini.'}
           </p>
+          {authError && (
+            <div className="mt-2 flex flex-wrap justify-center gap-2">
+              <TactileButton
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={() => window.location.reload()}
+              >
+                <RefreshCw className="h-4 w-4" />
+                Coba Lagi
+              </TactileButton>
+              <TactileButton
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  clearAdminSession();
+                  router.replace('/admin/login');
+                }}
+              >
+                Ke Login Admin
+              </TactileButton>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -363,12 +414,39 @@ export default function SuperAdminPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/70 pb-16">
-      <AppNavbar
-        streakCount={overview?.stats.streak_count ?? 0}
-        plan={overview?.profile.plan || 'free'}
-        role={overview?.profile.role || 'super_admin'}
-        userEmail={overview?.profile.email}
-      />
+      {/* Dedicated Clean Super Admin Navbar */}
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-lg">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Logo href="/admin" size="sm" />
+            <span className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-violet-600 to-blue-600 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Super Admin
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {(overview?.profile.email || adminEmail) && (
+              <span className="hidden max-w-[200px] truncate text-xs font-medium text-slate-500 sm:inline">
+                {overview?.profile.email || adminEmail}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={async () => {
+                clearAdminSession();
+                const supabase = createClient();
+                await supabase.auth.signOut().catch(() => {});
+                router.replace('/admin/login');
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Keluar
+            </button>
+          </div>
+        </div>
+      </header>
 
       {/* Toast Notification */}
       {toast && (
@@ -646,6 +724,15 @@ export default function SuperAdminPage() {
                                 Super Admin
                               </span>
                             )}
+                            {u.has_custom_api_key && (
+                              <span
+                                title={`Custom API Key: ${u.masked_api_key || 'Aktif'}`}
+                                className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-[10px] font-bold text-indigo-700"
+                              >
+                                <KeyRound className="h-3 w-3" />
+                                {u.masked_api_key || 'Custom Key'}
+                              </span>
+                            )}
                           </div>
                           <p className="text-xs font-medium text-slate-500">{u.email}</p>
                         </td>
@@ -674,14 +761,26 @@ export default function SuperAdminPage() {
                         </td>
 
                         <td className="px-5 py-4 text-right">
-                          <TactileButton
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSelectedUser(u)}
-                          >
-                            Kelola Plan
-                          </TactileButton>
+                          <div className="inline-flex items-center justify-end gap-2">
+                            <TactileButton
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setSelectedUserForApiKey(u)}
+                              title="Setup Custom Gemini API Key untuk user ini"
+                            >
+                              <KeyRound className="h-3.5 w-3.5 text-indigo-600" />
+                              API Key
+                            </TactileButton>
+                            <TactileButton
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setSelectedUser(u)}
+                            >
+                              Kelola Plan
+                            </TactileButton>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -1057,6 +1156,12 @@ export default function SuperAdminPage() {
         user={selectedUser}
         defaultProPriceIdr={settings?.pro_price_idr || proPriceIdr || 29000}
         onClose={() => setSelectedUser(null)}
+        onSuccess={handleSubscriptionUpdated}
+      />
+
+      <ManageUserApiKeyModal
+        user={selectedUserForApiKey}
+        onClose={() => setSelectedUserForApiKey(null)}
         onSuccess={handleSubscriptionUpdated}
       />
     </div>

@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { supabaseAdmin } from '../config/supabase';
 import { requestAIMicroStory } from '../services/aiClient';
-import { checkMicroStoryQuota, getQuotaSummary } from '../services/quota';
+import { checkMicroStoryQuota, getOrResetProfile, getQuotaSummary } from '../services/quota';
 import { logAiUsage, resolveAiRuntimeConfig } from '../utils/planGuard';
 
 const router = Router();
@@ -112,8 +112,12 @@ router.post('/generate', async (req: Request, res: Response) => {
       return;
     }
 
-    // 3. Panggil AI Microservice dengan model & key dinamis dari app_settings
-    const runtimeConfig = resolveAiRuntimeConfig(quotaCheck.settings);
+    // 3. Panggil AI Microservice dengan model & key dinamis (prioritas key user -> global)
+    const userProfile = await getOrResetProfile(userId);
+    const runtimeConfig = resolveAiRuntimeConfig(
+      quotaCheck.settings,
+      userProfile.encrypted_gemini_api_key
+    );
     const generated = await requestAIMicroStory(selectedWords, level, runtimeConfig);
 
     // 4. Simpan ke database Supabase & catat log penggunaan AI

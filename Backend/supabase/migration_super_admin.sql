@@ -10,6 +10,9 @@ ALTER TABLE public.profiles
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS plan_expires_at TIMESTAMPTZ NULL;
 
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS encrypted_gemini_api_key TEXT NULL;
+
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -43,8 +46,9 @@ BEGIN
      AND current_user NOT IN ('postgres', 'supabase_admin') THEN
     IF NEW.role IS DISTINCT FROM OLD.role
        OR NEW.plan IS DISTINCT FROM OLD.plan
-       OR NEW.plan_expires_at IS DISTINCT FROM OLD.plan_expires_at THEN
-      RAISE EXCEPTION 'Akses ditolak: kolom role, plan, dan plan_expires_at hanya boleh diubah oleh server terotorisasi.'
+       OR NEW.plan_expires_at IS DISTINCT FROM OLD.plan_expires_at
+       OR NEW.encrypted_gemini_api_key IS DISTINCT FROM OLD.encrypted_gemini_api_key THEN
+      RAISE EXCEPTION 'Akses ditolak: kolom role, plan, plan_expires_at, dan encrypted_gemini_api_key hanya boleh diubah oleh server terotorisasi.'
         USING ERRCODE = '42501';
     END IF;
   END IF;

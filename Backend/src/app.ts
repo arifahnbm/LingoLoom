@@ -12,6 +12,7 @@ import studyRoutes from './routes/studyRoutes';
 import aiProxyRoutes from './routes/aiProxyRoutes';
 import storyRoutes from './routes/storyRoutes';
 import publicRoutes from './routes/publicRoutes';
+import adminAuthRoutes from './routes/adminAuthRoutes';
 import adminRoutes from './routes/adminRoutes';
 
 export function createApp() {
@@ -59,7 +60,10 @@ export function createApp() {
   app.use('/api/ai', requireAuth, aiProxyRoutes);
   app.use('/api/stories', requireAuth, storyRoutes);
 
-  // Semua endpoint Super Admin wajib melewati verifikasi JWT + role === 'super_admin'
+  // Login khusus Super Admin (email & password dari Backend/.env)
+  app.use('/api/admin/auth', adminAuthRoutes);
+
+  // Semua endpoint Super Admin wajib melewati verifikasi token Super Admin / role === 'super_admin'
   app.use('/api/admin', requireSuperAdmin, adminRoutes);
 
   app.use((_req: Request, res: Response) => {

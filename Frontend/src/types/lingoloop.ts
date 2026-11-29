@@ -156,6 +156,8 @@ export interface AdminUserItem {
   is_expired: boolean;
   is_lifetime: boolean;
   days_remaining: number | null;
+  has_custom_api_key?: boolean;
+  masked_api_key?: string | null;
 }
 
 export interface AdminTransactionItem {

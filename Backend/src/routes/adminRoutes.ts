@@ -129,11 +129,24 @@ router.get('/users', async (req: Request, res: Response) => {
   const planFilter = String(req.query.plan || 'all').trim().toLowerCase();
 
   try {
-    const { data, error } = await supabaseAdmin
+    let queryRes = await supabaseAdmin
       .from('profiles')
-      .select('id, email, full_name, role, plan, plan_expires_at, streak_count, created_at')
+      .select(
+        'id, email, full_name, role, plan, plan_expires_at, encrypted_gemini_api_key, streak_count, created_at'
+      )
       .order('created_at', { ascending: false })
       .limit(500);
+
+    // Fallback aman jika kolom encrypted_gemini_api_key belum ditambahkan di Supabase
+    if (queryRes.error && queryRes.error.message.includes('encrypted_gemini_api_key')) {
+      queryRes = (await supabaseAdmin
+        .from('profiles')
+        .select('id, email, full_name, role, plan, plan_expires_at, streak_count, created_at')
+        .order('created_at', { ascending: false })
+        .limit(500)) as typeof queryRes;
+    }
+
+    const { data, error } = queryRes;
 
     if (error) {
       res.status(500).json({ error: error.message });
@@ -143,7 +156,15 @@ router.get('/users', async (req: Request, res: Response) => {
     const profiles = (data || []) as Array<
       Pick<
         Profile,
-        'id' | 'email' | 'full_name' | 'role' | 'plan' | 'plan_expires_at' | 'streak_count' | 'created_at'
+        | 'id'
+        | 'email'
+        | 'full_name'
+        | 'role'
+        | 'plan'
+        | 'plan_expires_at'
+        | 'encrypted_gemini_api_key'
+        | 'streak_count'
+        | 'created_at'
       >
     >;
 
@@ -161,12 +182,25 @@ router.get('/users', async (req: Request, res: Response) => {
             )
           : null;
 
+      let maskedUserKey: string | null = null;
+      if (p.encrypted_gemini_api_key) {
+        try {
+          maskedUserKey = maskApiKey(decrypt(p.encrypted_gemini_api_key));
+        } catch {
+          maskedUserKey = '••••••••';
+        }
+      }
+
+      const { encrypted_gemini_api_key: _hidden, ...safeUser } = p;
+
       return {
-        ...p,
+        ...safeUser,
         effective_plan: effectivePlan,
         is_expired: expired,
         is_lifetime: isLifetime,
         days_remaining: daysRemaining,
+        has_custom_api_key: Boolean(p.encrypted_gemini_api_key),
+        masked_api_key: maskedUserKey,
       };
     });
 
@@ -292,11 +326,15 @@ router.post('/users/:id/subscription', async (req: Request, res: Response) => {
       return;
     }
 
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      adminId
+    );
+
     const { data: txData, error: txError } = await supabaseAdmin
       .from('manual_transactions')
       .insert({
         user_id: targetUserId,
-        admin_id: adminId,
+        admin_id: isUuid ? adminId : null,
         plan_granted: spec.planGranted,
         duration_days: spec.durationDays,
         amount_idr: action === 'downgrade_free' ? 0 : amount_idr,
@@ -317,6 +355,67 @@ router.post('/users/:id/subscription', async (req: Request, res: Response) => {
   } catch (error) {
     console.error('[POST /api/admin/users/:id/subscription] Error:', error);
     res.status(500).json({ error: 'Terjadi kesalahan saat mengelola langganan user.' });
+  }
+});
+
+const userApiKeySchema = z.object({
+  new_gemini_api_key: z.string().trim().max(300).optional(),
+  clear_custom_api_key: z.boolean().optional(),
+});
+
+/**
+ * PUT /api/admin/users/:id/api-key
+ * Menyimpan (terenkripsi AES-256-GCM) atau mereset custom Gemini API Key khusus untuk 1 user.
+ */
+router.put('/users/:id/api-key', async (req: Request, res: Response) => {
+  const parsed = userApiKeySchema.safeParse(req.body || {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Input API Key tidak valid.' });
+    return;
+  }
+
+  const targetUserId = req.params.id;
+  const { new_gemini_api_key, clear_custom_api_key } = parsed.data;
+
+  if (!clear_custom_api_key && !new_gemini_api_key) {
+    res.status(400).json({ error: 'Masukkan Gemini API Key baru atau pilih reset.' });
+    return;
+  }
+
+  try {
+    const encryptedValue = clear_custom_api_key
+      ? null
+      : encrypt(new_gemini_api_key as string);
+
+    const { data, error } = await supabaseAdmin
+      .from('profiles')
+      .update({ encrypted_gemini_api_key: encryptedValue })
+      .eq('id', targetUserId)
+      .select('id, email')
+      .single();
+
+    if (error || !data) {
+      res.status(404).json({ error: error?.message || 'Pengguna tidak ditemukan.' });
+      return;
+    }
+
+    res.json({
+      user_id: data.id,
+      email: data.email,
+      has_custom_api_key: Boolean(encryptedValue),
+      masked_api_key: clear_custom_api_key ? null : maskApiKey(new_gemini_api_key),
+    });
+  } catch (error) {
+    console.error(
+      '[PUT /api/admin/users/:id/api-key] Error:',
+      error instanceof Error ? error.message : 'Unknown error'
+    );
+    res.status(400).json({
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Gagal menyimpan custom API Key pengguna.',
+    });
   }
 });
 

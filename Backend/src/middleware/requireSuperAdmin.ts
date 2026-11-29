@@ -1,10 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
 import { isSupabaseConfigured, supabaseAdmin, supabaseAuth } from '../config/supabase';
+import { verifyAdminToken } from '../utils/adminToken';
 
 /**
  * Middleware khusus Super Admin:
- * 1. Memverifikasi Bearer JWT Supabase token.
- * 2. Mengecek kolom `role === 'super_admin'` di tabel `profiles` via Service Role Client.
+ * 1. Menerima token sesi Super Admin khusus dari `POST /api/admin/auth/login`, ATAU
+ * 2. Menerima Bearer JWT Supabase milik user dengan `profiles.role === 'super_admin'`.
  */
 export async function requireSuperAdmin(
   req: Request,
@@ -30,6 +31,25 @@ export async function requireSuperAdmin(
     return;
   }
 
+  // 1. Cek apakah token adalah token khusus Super Admin (.env login)
+  if (token.startsWith('lladmin.')) {
+    const adminPayload = verifyAdminToken(token);
+    if (!adminPayload) {
+      res.status(401).json({ error: 'Sesi Super Admin tidak valid atau telah kedaluwarsa.' });
+      return;
+    }
+
+    req.user = {
+      id: adminPayload.sub,
+      email: adminPayload.email,
+      role: 'super_admin',
+      fullName: 'Super Admin',
+    };
+    next();
+    return;
+  }
+
+  // 2. Fallback: cek Bearer JWT Supabase dengan role === 'super_admin'
   try {
     const { data, error } = await supabaseAuth.auth.getUser(token);
     if (error || !data.user) {

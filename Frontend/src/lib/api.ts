@@ -22,6 +22,31 @@ const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
 ).replace(/\/$/, '');
 
+const ADMIN_TOKEN_STORAGE_KEY = 'lingoloop_admin_token';
+const ADMIN_EMAIL_STORAGE_KEY = 'lingoloop_admin_email';
+
+export function getAdminToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return window.localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
+}
+
+export function getAdminEmail(): string | null {
+  if (typeof window === 'undefined') return null;
+  return window.localStorage.getItem(ADMIN_EMAIL_STORAGE_KEY);
+}
+
+export function setAdminSession(token: string, email: string): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
+  window.localStorage.setItem(ADMIN_EMAIL_STORAGE_KEY, email);
+}
+
+export function clearAdminSession(): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+  window.localStorage.removeItem(ADMIN_EMAIL_STORAGE_KEY);
+}
+
 export class ApiError extends Error {
   status: number;
   code?: string;
@@ -46,8 +71,14 @@ async function getAccessToken(): Promise<string> {
   return token;
 }
 
-async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = await getAccessToken();
+async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {},
+  preferAdminToken = false
+): Promise<T> {
+  const token = preferAdminToken
+    ? getAdminToken() || (await getAccessToken())
+    : await getAccessToken();
 
   let response: Response;
   try {
@@ -187,14 +218,41 @@ export const lingoloopApi = {
   // =========================================================================
   // Super Admin APIs (/api/admin/*)
   // =========================================================================
-  getAdminStats: () => apiRequest<AdminStats>('/api/admin/stats'),
+  adminLogin: async (email: string, password: string) => {
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE_URL}/api/admin/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+    } catch {
+      throw new ApiError(
+        'Tidak dapat terhubung ke server Backend LingoLoop. Pastikan Backend berjalan di port 4000.',
+        0,
+        'NETWORK_ERROR'
+      );
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new ApiError(data.error || 'Email atau kata sandi Super Admin salah.', response.status);
+    }
+    return data as { token: string; admin: { email: string; role: 'super_admin' } };
+  },
+
+  getAdminStats: () => apiRequest<AdminStats>('/api/admin/stats', {}, true),
 
   getAdminUsers: (search = '', plan = 'all') => {
     const params = new URLSearchParams();
     if (search.trim()) params.set('search', search.trim());
     if (plan && plan !== 'all') params.set('plan', plan);
     const qs = params.toString();
-    return apiRequest<{ users: AdminUserItem[] }>(`/api/admin/users${qs ? `?${qs}` : ''}`);
+    return apiRequest<{ users: AdminUserItem[] }>(
+      `/api/admin/users${qs ? `?${qs}` : ''}`,
+      {},
+      true
+    );
   },
 
   updateUserSubscription: (
@@ -210,12 +268,36 @@ export const lingoloopApi = {
       {
         method: 'POST',
         body: JSON.stringify(payload),
-      }
+      },
+      true
     ),
 
-  getAdminTransactions: () => apiRequest<AdminTransactionsResponse>('/api/admin/transactions'),
+  updateUserApiKey: (
+    userId: string,
+    payload: {
+      new_gemini_api_key?: string;
+      clear_custom_api_key?: boolean;
+    }
+  ) =>
+    apiRequest<{
+      user_id: string;
+      email: string;
+      has_custom_api_key: boolean;
+      masked_api_key: string | null;
+    }>(
+      `/api/admin/users/${userId}/api-key`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+      true
+    ),
 
-  getAdminSettings: () => apiRequest<{ settings: SafeAppSettings }>('/api/admin/settings'),
+  getAdminTransactions: () =>
+    apiRequest<AdminTransactionsResponse>('/api/admin/transactions', {}, true),
+
+  getAdminSettings: () =>
+    apiRequest<{ settings: SafeAppSettings }>('/api/admin/settings', {}, true),
 
   updateAdminSettings: (payload: {
     ai_enabled?: boolean;
@@ -229,8 +311,12 @@ export const lingoloopApi = {
     whatsapp_admin_number?: string;
     pro_price_idr?: number;
   }) =>
-    apiRequest<{ settings: SafeAppSettings }>('/api/admin/settings', {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    }),
+    apiRequest<{ settings: SafeAppSettings }>(
+      '/api/admin/settings',
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+      true
+    ),
 };

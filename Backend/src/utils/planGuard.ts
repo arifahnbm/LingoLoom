@@ -38,20 +38,25 @@ export async function getAppSettings(): Promise<AppSettingsRow> {
 }
 
 /**
- * Mendekripsi custom API key jika tersedia di `app_settings` tanpa pernah mencatat key ke log.
+ * Mendekripsi custom API key (prioritas: key khusus user -> key global app_settings -> fallback ENV)
+ * tanpa pernah mencatat key mentah ke log.
  */
-export function resolveAiRuntimeConfig(settings: AppSettingsRow): {
+export function resolveAiRuntimeConfig(
+  settings: AppSettingsRow,
+  userEncryptedApiKey?: string | null
+): {
   model: string;
   apiKey?: string;
 } {
   const model = settings.ai_model?.trim() || 'gemini-2.5-flash';
 
-  if (!settings.encrypted_gemini_api_key) {
+  const encryptedSource = userEncryptedApiKey || settings.encrypted_gemini_api_key;
+  if (!encryptedSource) {
     return { model };
   }
 
   try {
-    const apiKey = decrypt(settings.encrypted_gemini_api_key).trim();
+    const apiKey = decrypt(encryptedSource).trim();
     return apiKey ? { model, apiKey } : { model };
   } catch {
     console.error('[planGuard] Gagal mendekripsi custom Gemini API key. Menggunakan fallback ENV.');

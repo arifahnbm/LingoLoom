@@ -4,6 +4,7 @@ import { supabaseAdmin } from '../config/supabase';
 import { requestAIAutoFill } from '../services/aiClient';
 import {
   checkAutoFillQuota,
+  getOrResetProfile,
   getQuotaSummary,
   incrementAutoFillUsage,
 } from '../services/quota';
@@ -77,8 +78,12 @@ router.post('/auto-fill', async (req: Request, res: Response) => {
       return;
     }
 
-    // 3. Cache miss -> panggil AI Microservice dengan model & key dinamis dari app_settings
-    const runtimeConfig = resolveAiRuntimeConfig(quotaCheck.settings);
+    // 3. Cache miss -> panggil AI Microservice dengan model & key dinamis (prioritas key user -> global)
+    const userProfile = await getOrResetProfile(userId);
+    const runtimeConfig = resolveAiRuntimeConfig(
+      quotaCheck.settings,
+      userProfile.encrypted_gemini_api_key
+    );
     const aiResult = await requestAIAutoFill(word, context, runtimeConfig);
 
     // 4. Simpan ke global vocab_cache + catat penggunaan
