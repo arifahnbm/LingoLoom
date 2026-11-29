@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { supabaseAdmin } from '../config/supabase';
 import { getOrResetProfile, getQuotaSummary } from '../services/quota';
 import { getEffectivePlan } from '../utils/planGuard';
+import { resolveIsMastered } from './dictionaryRoutes';
 
 const router = Router();
 
@@ -15,19 +16,24 @@ router.get('/', async (req: Request, res: Response) => {
       getQuotaSummary(userId),
       supabaseAdmin
         .from('cards')
-        .select('id, repetitions, interval_days, next_review_date')
+        .select('id, repetitions, interval_days, next_review_date, is_mastered')
         .eq('user_id', userId),
     ]);
 
     const effectivePlan = getEffectivePlan(profile);
-    const cards = cardsRes.data || [];
+    let cards = cardsRes.data || [];
+    if (cardsRes.error && cardsRes.error.message.includes('is_mastered')) {
+      const fallbackRes = await supabaseAdmin
+        .from('cards')
+        .select('id, repetitions, interval_days, next_review_date')
+        .eq('user_id', userId);
+      cards = (fallbackRes.data || []).map((c) => ({ ...c, is_mastered: undefined }));
+    }
     const now = new Date();
 
     const totalWords = cards.length;
     const dueToday = cards.filter((c) => new Date(c.next_review_date) <= now).length;
-    const masteredWords = cards.filter(
-      (c) => (c.repetitions || 0) >= 2 && (c.interval_days || 0) >= 6
-    ).length;
+    const masteredWords = cards.filter((c) => resolveIsMastered(c)).length;
 
     const { encrypted_gemini_api_key: _hiddenKey, ...safeProfile } = profile;
 

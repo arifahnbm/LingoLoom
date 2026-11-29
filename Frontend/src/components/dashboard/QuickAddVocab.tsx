@@ -47,6 +47,7 @@ export function QuickAddVocab({
   const [phonetic, setPhonetic] = useState('');
   const [partOfSpeech, setPartOfSpeech] = useState('');
   const [meaningId, setMeaningId] = useState('');
+  const [acceptedMeaningsId, setAcceptedMeaningsId] = useState<string[]>([]);
   const [synonymsInput, setSynonymsInput] = useState('');
   const [examples, setExamples] = useState<ExampleSentence[]>([
     { en: '', id: '' },
@@ -68,6 +69,7 @@ export function QuickAddVocab({
     setPhonetic('');
     setPartOfSpeech('');
     setMeaningId('');
+    setAcceptedMeaningsId([]);
     setSynonymsInput('');
     setExamples([
       { en: '', id: '' },
@@ -96,6 +98,9 @@ export function QuickAddVocab({
       setPhonetic(result.phonetic || '');
       setPartOfSpeech(result.part_of_speech || '');
       setMeaningId(result.meaning_id || '');
+      setAcceptedMeaningsId(
+        Array.isArray(result.accepted_meanings_id) ? result.accepted_meanings_id : []
+      );
       setSynonymsInput((result.synonyms || []).join(', '));
       setExamples(
         result.examples && result.examples.length > 0
@@ -155,6 +160,7 @@ export function QuickAddVocab({
         phonetic: phonetic.trim(),
         part_of_speech: partOfSpeech.trim(),
         meaning_id: meaningId.trim(),
+        accepted_meanings_id: acceptedMeaningsId,
         synonyms: cleanedSynonyms,
         examples: cleanedExamples,
       });

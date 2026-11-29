@@ -2,11 +2,17 @@ import { GoogleGenAI, Type } from '@google/genai';
 import {
   AutoFillContext,
   AutoFillResponse,
+  EvaluateAnswerResponse,
+  EvaluateVerdict,
   MicroStoryResponse,
   StoryLevel,
   StoryWordInput,
 } from '../types/ai';
-import { generateMockAutoFill, generateMockMicroStory } from './mockService';
+import {
+  generateMockAutoFill,
+  generateMockEvaluateAnswer,
+  generateMockMicroStory,
+} from './mockService';
 
 const DEFAULT_MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
 
@@ -41,7 +47,6 @@ function buildModelCandidates(requestedModel?: string): string[] {
   const preferred = requestedModel?.trim() || DEFAULT_MODEL_NAME;
   const list: string[] = [];
 
-  // Jika model yang diminta sudah deprecated (404), dahulukan model aktif yang stabil
   if (preferred && !DEPRECATED_MODELS.has(preferred)) {
     list.push(preferred);
   }
@@ -87,11 +92,28 @@ async function generateWithFallback(
     } catch (error) {
       lastError = error;
       const errMsg = error instanceof Error ? error.message : 'Unknown error';
-      console.warn(`[Gemini Fallback] Model "${model}" gagal (${errMsg.slice(0, 120)}), mencoba model berikutnya...`);
+      console.warn(
+        `[Gemini Fallback] Model "${model}" gagal (${errMsg.slice(0, 120)}), mencoba model berikutnya...`
+      );
     }
   }
 
   throw lastError || new Error('Semua model Gemini gagal merespons.');
+}
+
+function normalizeAcceptedMeanings(items: unknown): string[] {
+  if (!Array.isArray(items)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of items) {
+    if (typeof raw !== 'string') continue;
+    const cleaned = raw.trim().toLowerCase();
+    if (cleaned && !seen.has(cleaned)) {
+      seen.add(cleaned);
+      result.push(cleaned);
+    }
+  }
+  return result.slice(0, 8);
 }
 
 export async function generateAutoFill(
@@ -121,7 +143,8 @@ Aturan WAJIB:
 - "word": penulisan kata/frasa bahasa Inggris yang benar (kapital di huruf pertama).
 - "phonetic": transkripsi IPA yang akurat (misal /rɪˈzɪl.jənt/).
 - "part_of_speech": jenis kata dalam bahasa Inggris (noun, verb, adjective, adverb, idiom, phrasal verb).
-- "meaning_id": arti dalam bahasa Indonesia yang akurat, natural, jelas, dan langsung pada intinya.
+- "meaning_id": arti utama dalam bahasa Indonesia yang akurat, natural, jelas, dan langsung pada intinya.
+- "accepted_meanings_id": array berisi 3 sampai 6 sinonim atau variasi arti bahasa Indonesia yang umum digunakan oleh pembelajar Indonesia, SEMUA dalam huruf kecil (contoh untuk "though": ["meskipun", "walaupun", "walau", "meski", "biarpun", "toh", "padahal"]).
 - "synonyms": 3 sampai 4 sinonim bahasa Inggris yang relevan.
 - "examples": tepat 2 contoh kalimat bahasa Inggris alami yang menggunakan "${cleanedWord}" beserta terjemahan bahasa Indonesia yang natural dan akurat.`;
 
@@ -136,6 +159,10 @@ Aturan WAJIB:
           phonetic: { type: Type.STRING },
           part_of_speech: { type: Type.STRING },
           meaning_id: { type: Type.STRING },
+          accepted_meanings_id: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING },
+          },
           synonyms: {
             type: Type.ARRAY,
             items: { type: Type.STRING },
@@ -152,7 +179,15 @@ Aturan WAJIB:
             },
           },
         },
-        required: ['word', 'phonetic', 'part_of_speech', 'meaning_id', 'synonyms', 'examples'],
+        required: [
+          'word',
+          'phonetic',
+          'part_of_speech',
+          'meaning_id',
+          'accepted_meanings_id',
+          'synonyms',
+          'examples',
+        ],
       },
     });
 
@@ -162,6 +197,7 @@ Aturan WAJIB:
       phonetic: parsed.phonetic || '',
       part_of_speech: parsed.part_of_speech || 'word',
       meaning_id: parsed.meaning_id || '',
+      accepted_meanings_id: normalizeAcceptedMeanings(parsed.accepted_meanings_id),
       synonyms: Array.isArray(parsed.synonyms) ? parsed.synonyms.slice(0, 5) : [],
       examples: Array.isArray(parsed.examples) ? parsed.examples.slice(0, 3) : [],
       source: 'gemini',
@@ -253,5 +289,87 @@ Aturan:
       error instanceof Error ? error.message : 'Unknown Gemini error'
     );
     return generateMockMicroStory(words, level);
+  }
+}
+
+export async function evaluateAnswerWithGemini(
+  wordEn: string,
+  expectedId: string,
+  userInput: string,
+  runtimeConfig?: DynamicGeminiConfig
+): Promise<EvaluateAnswerResponse> {
+  const client = getGeminiClient(runtimeConfig?.apiKey);
+  const modelCandidates = buildModelCandidates(runtimeConfig?.model);
+
+  if (!client) {
+    return generateMockEvaluateAnswer(wordEn, expectedId, userInput);
+  }
+
+  const prompt = `Kamu adalah evaluator semantik bahasa Inggris–Indonesia yang adil, teliti, dan suportif untuk aplikasi flashcard.
+Evaluasi apakah jawaban pengguna ("user_input") merupakan terjemahan bahasa Indonesia yang tepat untuk kata/frasa bahasa Inggris "${wordEn}".
+
+Data:
+- Kata Inggris (word_en): "${wordEn}"
+- Arti referensi di kartu (expected_id): "${expectedId}"
+- Jawaban ketikan pengguna (user_input): "${userInput}"
+
+Aturan penilaian WAJIB:
+1. Kembalikan verdict = "synonym" jika user_input memiliki makna yang sama atau setara dalam bahasa Indonesia sebagai terjemahan "${wordEn}" (misalnya "walaupun" untuk "meskipun", "kolaborasi" untuk "bekerja sama", "cermat" untuk "sangat teliti"). Set correction = null.
+2. Kembalikan verdict = "typo" jika user_input jelas merupakan salah ketik tidak disengaja dari arti bahasa Indonesia yang benar untuk "${wordEn}", lalu isi correction dengan ejaan bahasa Indonesia yang benar.
+3. Kembalikan verdict = "wrong" jika artinya salah, melenceng, terlalu samar, atau tidak nyambung dengan "${wordEn}". Isi correction dengan arti singkat yang benar atau null.
+4. Isi reason_id dengan 1 kalimat penjelasan singkat dalam bahasa Indonesia yang ramah dan jelas.`;
+
+  try {
+    const text = await generateWithFallback(client, modelCandidates, prompt, {
+      temperature: 0.1,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          verdict: {
+            type: Type.STRING,
+            enum: ['synonym', 'typo', 'wrong'],
+          },
+          correction: {
+            type: Type.STRING,
+            nullable: true,
+          },
+          reason_id: {
+            type: Type.STRING,
+          },
+        },
+        required: ['verdict', 'reason_id'],
+      },
+    });
+
+    const parsed = parseJsonSafely<{
+      verdict?: string;
+      correction?: string | null;
+      reason_id?: string;
+    }>(text);
+
+    const verdict: EvaluateVerdict =
+      parsed.verdict === 'synonym' || parsed.verdict === 'typo'
+        ? parsed.verdict
+        : 'wrong';
+
+    return {
+      verdict,
+      correction: parsed.correction ? String(parsed.correction).trim() : null,
+      reason_id:
+        parsed.reason_id?.trim() ||
+        (verdict === 'synonym'
+          ? 'Jawabanmu adalah sinonim yang tepat dalam bahasa Indonesia.'
+          : verdict === 'typo'
+          ? 'Artinya benar, hanya ada sedikit salah ketik.'
+          : 'Arti yang diketik belum sesuai dengan kata tersebut.'),
+      source: 'gemini',
+    };
+  } catch (error) {
+    console.error(
+      '[AI Evaluate-Answer] Semua model Gemini gagal, fallback ke mock:',
+      error instanceof Error ? error.message : 'Unknown Gemini error'
+    );
+    return generateMockEvaluateAnswer(wordEn, expectedId, userInput);
   }
 }

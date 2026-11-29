@@ -8,6 +8,7 @@ import { requireSuperAdmin } from './middleware/requireSuperAdmin';
 import profileRoutes from './routes/profileRoutes';
 import deckRoutes from './routes/deckRoutes';
 import cardRoutes from './routes/cardRoutes';
+import dictionaryRoutes from './routes/dictionaryRoutes';
 import studyRoutes from './routes/studyRoutes';
 import aiProxyRoutes from './routes/aiProxyRoutes';
 import storyRoutes from './routes/storyRoutes';
@@ -56,6 +57,7 @@ export function createApp() {
   app.use('/api/profile', requireAuth, profileRoutes);
   app.use('/api/decks', requireAuth, deckRoutes);
   app.use('/api/cards', requireAuth, cardRoutes);
+  app.use('/api/dictionary', requireAuth, dictionaryRoutes);
   app.use('/api/study', requireAuth, studyRoutes);
   app.use('/api/ai', requireAuth, aiProxyRoutes);
   app.use('/api/stories', requireAuth, storyRoutes);

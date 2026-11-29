@@ -108,7 +108,7 @@ export function getEffectivePlan(
  */
 export async function logAiUsage(
   userId: string,
-  feature: 'auto_fill' | 'micro_story',
+  feature: 'auto_fill' | 'micro_story' | 'evaluate_answer',
   cacheHit: boolean
 ): Promise<void> {
   try {

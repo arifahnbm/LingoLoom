@@ -3,6 +3,7 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import {
   DynamicGeminiConfig,
+  evaluateAnswerWithGemini,
   generateAutoFill,
   generateMicroStory,
 } from '../services/geminiService';
@@ -31,6 +32,14 @@ const microStorySchema = z.object({
     .min(1, 'Minimal 1 kata diperlukan untuk membuat cerita')
     .max(10, 'Maksimal 10 kata per cerita'),
   level: z.enum(['beginner', 'intermediate', 'advanced']).optional().default('intermediate'),
+  model: z.string().trim().min(1).max(100).optional(),
+  apiKey: z.string().trim().min(1).max(300).optional(),
+});
+
+const evaluateAnswerSchema = z.object({
+  word_en: z.string().trim().min(1).max(120),
+  expected_id: z.string().trim().min(1).max(300),
+  user_input: z.string().trim().min(1).max(200),
   model: z.string().trim().min(1).max(100).optional(),
   apiKey: z.string().trim().min(1).max(300).optional(),
 });
@@ -83,7 +92,10 @@ router.post('/auto-fill', async (req: Request, res: Response) => {
     );
     res.json(result);
   } catch (error) {
-    console.error('[POST /api/ai/auto-fill] Unexpected error:', error instanceof Error ? error.message : 'Unknown error');
+    console.error(
+      '[POST /api/ai/auto-fill] Unexpected error:',
+      error instanceof Error ? error.message : 'Unknown error'
+    );
     res.status(500).json({ error: 'Gagal menghasilkan detail kosa kata' });
   }
 });
@@ -107,8 +119,45 @@ router.post('/micro-story', async (req: Request, res: Response) => {
     );
     res.json(result);
   } catch (error) {
-    console.error('[POST /api/ai/micro-story] Unexpected error:', error instanceof Error ? error.message : 'Unknown error');
+    console.error(
+      '[POST /api/ai/micro-story] Unexpected error:',
+      error instanceof Error ? error.message : 'Unknown error'
+    );
     res.status(500).json({ error: 'Gagal menyusun micro-story' });
+  }
+});
+
+router.post('/evaluate-answer', async (req: Request, res: Response) => {
+  // Jika INTERNAL_AI_SECRET dikonfigurasi di server, wajib cocok dengan x-internal-secret
+  if (process.env.INTERNAL_AI_SECRET?.trim() && !isValidInternalSecret(req)) {
+    res.status(401).json({ error: 'Akses internal AI ditolak.' });
+    return;
+  }
+
+  const parsed = evaluateAnswerSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      error: 'Input evaluasi jawaban tidak valid',
+      details: parsed.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    const runtimeConfig = extractTrustedRuntimeConfig(req, parsed.data);
+    const result = await evaluateAnswerWithGemini(
+      parsed.data.word_en,
+      parsed.data.expected_id,
+      parsed.data.user_input,
+      runtimeConfig
+    );
+    res.json(result);
+  } catch (error) {
+    console.error(
+      '[POST /api/ai/evaluate-answer] Unexpected error:',
+      error instanceof Error ? error.message : 'Unknown error'
+    );
+    res.status(500).json({ error: 'Gagal mengevaluasi jawaban dengan AI' });
   }
 });
 

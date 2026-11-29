@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { supabaseAdmin } from '../config/supabase';
 import { Deck, DeckWithStats } from '../types/models';
+import { resolveIsMastered } from './dictionaryRoutes';
 
 const router = Router();
 
@@ -31,7 +32,7 @@ router.get('/', async (req: Request, res: Response) => {
         .order('created_at', { ascending: false }),
       supabaseAdmin
         .from('cards')
-        .select('id, deck_id, repetitions, interval_days, next_review_date')
+        .select('id, deck_id, repetitions, interval_days, next_review_date, is_mastered')
         .eq('user_id', userId),
     ]);
 
@@ -41,16 +42,21 @@ router.get('/', async (req: Request, res: Response) => {
     }
 
     const decks = (decksRes.data || []) as Deck[];
-    const cards = cardsRes.data || [];
+    let cards = cardsRes.data || [];
+    if (cardsRes.error && cardsRes.error.message.includes('is_mastered')) {
+      const fallbackCards = await supabaseAdmin
+        .from('cards')
+        .select('id, deck_id, repetitions, interval_days, next_review_date')
+        .eq('user_id', userId);
+      cards = (fallbackCards.data || []).map((c) => ({ ...c, is_mastered: undefined }));
+    }
     const now = new Date();
 
     const decksWithStats: DeckWithStats[] = decks.map((deck) => {
       const deckCards = cards.filter((c) => c.deck_id === deck.id);
       const totalCards = deckCards.length;
       const dueCards = deckCards.filter((c) => new Date(c.next_review_date) <= now).length;
-      const masteredCards = deckCards.filter(
-        (c) => (c.repetitions || 0) >= 2 && (c.interval_days || 0) >= 6
-      ).length;
+      const masteredCards = deckCards.filter((c) => resolveIsMastered(c)).length;
       const progressPercent =
         totalCards === 0 ? 0 : Math.round((masteredCards / totalCards) * 100);
 

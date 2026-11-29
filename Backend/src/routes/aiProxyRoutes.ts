@@ -75,6 +75,9 @@ router.post('/auto-fill', async (req: Request, res: Response) => {
         phonetic: cachedEntry.phonetic,
         part_of_speech: cachedEntry.part_of_speech,
         meaning_id: cachedEntry.meaning_id,
+        accepted_meanings_id: Array.isArray(cachedEntry.accepted_meanings_id)
+          ? cachedEntry.accepted_meanings_id
+          : [],
         synonyms: cachedEntry.synonyms || [],
         examples: cachedEntry.examples || [],
         cached: true,
@@ -99,20 +102,34 @@ router.post('/auto-fill', async (req: Request, res: Response) => {
     ];
 
     if (context === 'daily' && aiResult.source === 'gemini' && aiResult.meaning_id) {
+      const cachePayload = {
+        word: normalizedKey,
+        phonetic: aiResult.phonetic,
+        part_of_speech: aiResult.part_of_speech,
+        meaning_id: aiResult.meaning_id,
+        accepted_meanings_id: Array.isArray(aiResult.accepted_meanings_id)
+          ? aiResult.accepted_meanings_id
+          : [],
+        synonyms: aiResult.synonyms,
+        examples: aiResult.examples,
+      };
+
       tasks.push(
-        Promise.resolve(
-          supabaseAdmin.from('vocab_cache').upsert(
-            {
-              word: normalizedKey,
-              phonetic: aiResult.phonetic,
-              part_of_speech: aiResult.part_of_speech,
-              meaning_id: aiResult.meaning_id,
-              synonyms: aiResult.synonyms,
-              examples: aiResult.examples,
-            },
-            { onConflict: 'word' }
-          )
-        )
+        (async () => {
+          const upsertRes = await supabaseAdmin
+            .from('vocab_cache')
+            .upsert(cachePayload, { onConflict: 'word' });
+
+          if (
+            upsertRes.error &&
+            upsertRes.error.message.includes('accepted_meanings_id')
+          ) {
+            const { accepted_meanings_id: _ignored, ...fallbackCache } = cachePayload;
+            await supabaseAdmin
+              .from('vocab_cache')
+              .upsert(fallbackCache, { onConflict: 'word' });
+          }
+        })()
       );
     }
 
@@ -121,6 +138,9 @@ router.post('/auto-fill', async (req: Request, res: Response) => {
 
     res.json({
       ...aiResult,
+      accepted_meanings_id: Array.isArray(aiResult.accepted_meanings_id)
+        ? aiResult.accepted_meanings_id
+        : [],
       cached: false,
       quota: updatedQuota,
     });

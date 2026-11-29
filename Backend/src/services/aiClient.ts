@@ -19,6 +19,7 @@ export interface AIAutoFillPayload {
   phonetic: string;
   part_of_speech: string;
   meaning_id: string;
+  accepted_meanings_id?: string[];
   synonyms: string[];
   examples: ExampleSentence[];
   source?: 'gemini' | 'mock';
@@ -29,6 +30,13 @@ export interface AIMicroStoryPayload {
   story_en: string;
   story_id: string;
   highlighted_words: HighlightedWord[];
+  source?: 'gemini' | 'mock';
+}
+
+export interface AIEvaluateAnswerPayload {
+  verdict: 'synonym' | 'typo' | 'wrong';
+  correction: string | null;
+  reason_id: string;
   source?: 'gemini' | 'mock';
 }
 
@@ -100,6 +108,41 @@ export async function requestAIMicroStory(
     }
 
     return (await response.json()) as AIMicroStoryPayload;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function requestAIEvaluateAnswer(
+  wordEn: string,
+  expectedId: string,
+  userInput: string,
+  runtimeConfig?: AIRuntimeConfig
+): Promise<AIEvaluateAnswerPayload> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+
+  try {
+    const payload: Record<string, unknown> = {
+      word_en: wordEn,
+      expected_id: expectedId,
+      user_input: userInput,
+    };
+    if (runtimeConfig?.model) payload.model = runtimeConfig.model;
+    if (runtimeConfig?.apiKey) payload.apiKey = runtimeConfig.apiKey;
+
+    const response = await fetch(`${AI_SERVICE_URL}/api/ai/evaluate-answer`, {
+      method: 'POST',
+      headers: buildHeaders(),
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`AI Service returned status ${response.status}`);
+    }
+
+    return (await response.json()) as AIEvaluateAnswerPayload;
   } finally {
     clearTimeout(timeout);
   }

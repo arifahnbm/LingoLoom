@@ -6,6 +6,8 @@ export type StoryLevel = 'beginner' | 'intermediate' | 'advanced';
 export type SpeechAccent = 'en-US' | 'en-GB';
 export type SubscriptionAction = 'pro_30d' | 'pro_365d' | 'pro_lifetime' | 'downgrade_free';
 export type PlanGranted = 'pro_monthly' | 'pro_yearly' | 'pro_lifetime' | 'downgrade_free';
+export type DictionaryStatusFilter = 'all' | 'mastered' | 'learning';
+export type RecallMode = 'daily_review' | 'dictionary_review';
 
 export interface ExampleSentence {
   en: string;
@@ -80,12 +82,14 @@ export interface Flashcard {
   phonetic: string;
   part_of_speech: string;
   meaning_id: string;
+  accepted_meanings_id?: string[];
   synonyms: string[];
   examples: ExampleSentence[];
   audio_url: string | null;
   source_sentence?: string | null;
   source_url?: string | null;
   source_type?: 'web' | 'extension';
+  is_mastered?: boolean;
   interval_days: number;
   ease_factor: number;
   repetitions: number;
@@ -100,6 +104,7 @@ export interface AutoFillResult {
   phonetic: string;
   part_of_speech: string;
   meaning_id: string;
+  accepted_meanings_id?: string[];
   synonyms: string[];
   examples: ExampleSentence[];
   cached?: boolean;
@@ -196,4 +201,27 @@ export interface SafeAppSettings {
   whatsapp_admin_number: string;
   pro_price_idr: number;
   updated_at: string;
+}
+
+export interface DictionaryCard extends Flashcard {
+  is_mastered: boolean;
+  deck_title: string;
+  deck_color: string;
+}
+
+export interface DictionaryResponse {
+  cards: DictionaryCard[];
+  stats: {
+    total_words: number;
+    mastered_count: number;
+    learning_count: number;
+  };
+}
+
+export interface EvaluateAnswerApiResponse {
+  verdict: 'synonym' | 'typo' | 'wrong';
+  correction: string | null;
+  reason_id: string;
+  ai_unavailable?: boolean;
+  updated_accepted_meanings: string[];
 }

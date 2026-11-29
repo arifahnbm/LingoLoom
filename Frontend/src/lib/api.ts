@@ -6,12 +6,16 @@ import {
   AutoFillContext,
   AutoFillResult,
   Deck,
+  DictionaryResponse,
+  DictionaryStatusFilter,
+  EvaluateAnswerApiResponse,
   ExampleSentence,
   Flashcard,
   MicroStory,
   ProfileOverviewResponse,
   PublicAppConfig,
   QuotaSummary,
+  RecallMode,
   ReviewRating,
   SafeAppSettings,
   StoryLevel,
@@ -152,6 +156,7 @@ export const lingoloopApi = {
     phonetic?: string;
     part_of_speech?: string;
     meaning_id: string;
+    accepted_meanings_id?: string[];
     synonyms?: string[];
     examples?: ExampleSentence[];
     audio_url?: string | null;
@@ -168,6 +173,51 @@ export const lingoloopApi = {
 
   getDailyStudyQueue: () =>
     apiRequest<{ title: string; mode: string; cards: Flashcard[] }>('/api/study/daily'),
+
+  getDictionary: (search = '', status: DictionaryStatusFilter = 'all') => {
+    const params = new URLSearchParams();
+    if (search.trim()) params.set('search', search.trim());
+    if (status && status !== 'all') params.set('status', status);
+    const qs = params.toString();
+    return apiRequest<DictionaryResponse>(`/api/dictionary${qs ? `?${qs}` : ''}`);
+  },
+
+  getDictionaryStudyQueue: (filter: DictionaryStatusFilter = 'all') =>
+    apiRequest<{ title: string; mode: string; filter: string; cards: Flashcard[] }>(
+      `/api/study/dictionary?filter=${encodeURIComponent(filter)}`
+    ),
+
+  submitRecallResult: (
+    cardId: string,
+    payload: {
+      mode: RecallMode;
+      had_failed_in_session: boolean;
+      is_final_pass: boolean;
+    }
+  ) =>
+    apiRequest<{
+      card: Flashcard;
+      demoted: boolean;
+      streak_count: number;
+    }>(`/api/cards/${cardId}/recall-result`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  evaluateCardAnswer: (cardId: string, userInput: string) =>
+    apiRequest<EvaluateAnswerApiResponse>(`/api/cards/${cardId}/evaluate-answer`, {
+      method: 'POST',
+      body: JSON.stringify({ user_input: userInput }),
+    }),
+
+  addCardSynonym: (cardId: string, synonym: string) =>
+    apiRequest<{ updated_accepted_meanings: string[] }>(
+      `/api/cards/${cardId}/add-synonym`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ synonym }),
+      }
+    ),
 
   getDeckStudyQueue: (deckId: string, practiceAll = false) =>
     apiRequest<{

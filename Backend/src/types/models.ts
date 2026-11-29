@@ -55,12 +55,14 @@ export interface Card {
   phonetic: string;
   part_of_speech: string;
   meaning_id: string;
+  accepted_meanings_id?: string[];
   synonyms: string[];
   examples: ExampleSentence[];
   audio_url: string | null;
   source_sentence?: string | null;
   source_url?: string | null;
   source_type?: CardSourceType;
+  is_mastered?: boolean;
   interval_days: number;
   ease_factor: number;
   repetitions: number;
@@ -74,6 +76,7 @@ export interface VocabCacheEntry {
   phonetic: string;
   part_of_speech: string;
   meaning_id: string;
+  accepted_meanings_id?: string[];
   synonyms: string[];
   examples: ExampleSentence[];
   created_at?: string;

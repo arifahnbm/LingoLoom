@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { Flashcard3D } from '@/components/study/Flashcard3D';
+import { TypingRecallSession } from '@/components/study/TypingRecallSession';
 import { TactileButton } from '@/components/ui/TactileButton';
 import { createClient } from '@/lib/supabase/client';
 import { ApiError, lingoloopApi } from '@/lib/api';
@@ -199,6 +200,22 @@ export default function StudyZenPage() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [accent, currentCard, handleRate, isCompleted, isFlipped, loading]);
+
+  // Review Harian (/study/daily) menggunakan Typing Recall Mode
+  if (isDaily && !loading && !error) {
+    return (
+      <TypingRecallSession
+        key={`daily-${queue.length}`}
+        title={sessionTitle}
+        mode="daily_review"
+        initialCards={queue}
+        backHref="/dashboard"
+        backLabel="Kembali ke Dashboard"
+        emptyTitle="Semua Review Harian Sudah Tuntas!"
+        emptyDescription="Tidak ada kartu yang jatuh tempo hari ini. Kamu bisa menambah kosakata baru di Dashboard atau menguji hafalan lewat menu Dictionary."
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50/70">

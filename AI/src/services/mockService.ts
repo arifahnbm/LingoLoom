@@ -1,6 +1,7 @@
 import {
   AutoFillContext,
   AutoFillResponse,
+  EvaluateAnswerResponse,
   HighlightedWord,
   MicroStoryResponse,
   StoryLevel,
@@ -13,6 +14,12 @@ const MOCK_DICTIONARY: Record<string, Omit<AutoFillResponse, 'source'>> = {
     phonetic: '/ˌser.ənˈdɪp.ə.ti/',
     part_of_speech: 'noun',
     meaning_id: 'Keberuntungan tak terduga saat menemukan sesuatu yang berharga',
+    accepted_meanings_id: [
+      'keberuntungan tak terduga',
+      'kebetulan yang beruntung',
+      'kebetulan baik',
+      'keberuntungan',
+    ],
     synonyms: ['fortuity', 'chance', 'good fortune'],
     examples: [
       {
@@ -30,6 +37,7 @@ const MOCK_DICTIONARY: Record<string, Omit<AutoFillResponse, 'source'>> = {
     phonetic: '/rɪˈzɪl.jənt/',
     part_of_speech: 'adjective',
     meaning_id: 'Tangguh; mampu cepat pulih dari kesulitan atau tekanan',
+    accepted_meanings_id: ['tangguh', 'tahan banting', 'kuat', 'ulet', 'cepat pulih'],
     synonyms: ['tough', 'adaptable', 'hardy'],
     examples: [
       {
@@ -47,6 +55,7 @@ const MOCK_DICTIONARY: Record<string, Omit<AutoFillResponse, 'source'>> = {
     phonetic: '/ˈel.ə.kwənt/',
     part_of_speech: 'adjective',
     meaning_id: 'Fasih, lancar, dan meyakinkan dalam berbicara atau menulis',
+    accepted_meanings_id: ['fasih', 'lancar berbicara', 'pandai bicara', 'lugas', 'meyakinkan'],
     synonyms: ['articulate', 'expressive', 'persuasive'],
     examples: [
       {
@@ -64,6 +73,7 @@ const MOCK_DICTIONARY: Record<string, Omit<AutoFillResponse, 'source'>> = {
     phonetic: '/məˈtɪk.jə.ləs/',
     part_of_speech: 'adjective',
     meaning_id: 'Sangat teliti, cermat, dan memperhatikan detail terkecil',
+    accepted_meanings_id: ['sangat teliti', 'teliti', 'cermat', 'seksama', 'rinci'],
     synonyms: ['thorough', 'precise', 'scrupulous'],
     examples: [
       {
@@ -81,6 +91,7 @@ const MOCK_DICTIONARY: Record<string, Omit<AutoFillResponse, 'source'>> = {
     phonetic: '/juːˈbɪk.wɪ.təs/',
     part_of_speech: 'adjective',
     meaning_id: 'Ada di mana-mana; sangat umum ditemukan',
+    accepted_meanings_id: ['ada di mana-mana', 'di mana-mana', 'sangat umum', 'merata'],
     synonyms: ['omnipresent', 'everywhere', 'pervasive'],
     examples: [
       {
@@ -98,6 +109,7 @@ const MOCK_DICTIONARY: Record<string, Omit<AutoFillResponse, 'source'>> = {
     phonetic: '/præɡˈmæt.ɪk/',
     part_of_speech: 'adjective',
     meaning_id: 'Pragmatis; realistis dan fokus pada solusi yang praktis',
+    accepted_meanings_id: ['pragmatis', 'praktis', 'realistis', 'masuk akal'],
     synonyms: ['practical', 'realistic', 'sensible'],
     examples: [
       {
@@ -115,6 +127,7 @@ const MOCK_DICTIONARY: Record<string, Omit<AutoFillResponse, 'source'>> = {
     phonetic: '/ɪˈfem.ər.əl/',
     part_of_speech: 'adjective',
     meaning_id: 'Berlangsung sangat singkat; fana atau sementara',
+    accepted_meanings_id: ['sementara', 'singkat', 'fana', 'sesaat', 'tidak kekal'],
     synonyms: ['fleeting', 'brief', 'temporary'],
     examples: [
       {
@@ -132,6 +145,7 @@ const MOCK_DICTIONARY: Record<string, Omit<AutoFillResponse, 'source'>> = {
     phonetic: '/ˈdɪl.ɪ.dʒənt/',
     part_of_speech: 'adjective',
     meaning_id: 'Rajin, tekun, dan bersungguh-sungguh dalam bekerja atau belajar',
+    accepted_meanings_id: ['rajin', 'tekun', 'giat', 'bersungguh-sungguh', 'pekerja keras'],
     synonyms: ['hardworking', 'industrious', 'dedicated'],
     examples: [
       {
@@ -207,8 +221,53 @@ export function generateMockAutoFill(
     phonetic: `/${lower.replace(/\s+/g, '.')}/`,
     part_of_speech: 'noun / verb',
     meaning_id: `Arti kontekstual untuk "${displayWord}" (mode pratinjau — tambahkan GEMINI_API_KEY untuk definisi AI penuh)`,
+    accepted_meanings_id: [],
     synonyms: ['related term', 'expression', 'key phrase'],
     examples: contextExamples[context],
+    source: 'mock',
+  };
+}
+
+const MOCK_ID_SYNONYM_GROUPS: string[][] = [
+  ['meskipun', 'walaupun', 'walau', 'meski', 'biarpun', 'kendatipun', 'padahal', 'toh'],
+  ['tangguh', 'kuat', 'tahan banting', 'ulet', 'tabah'],
+  ['teliti', 'cermat', 'seksama', 'rinci', 'detail'],
+  ['rajin', 'tekun', 'giat', 'bersungguh-sungguh'],
+  ['cepat', 'lekas', 'segera', 'kilat', 'gesit'],
+  ['besar', 'luas', 'raya', 'agung', 'raksasa'],
+  ['kecil', 'mungil', 'mini', 'sedikit'],
+  ['sementara', 'singkat', 'fana', 'sesaat'],
+  ['fasih', 'lancar', 'pandai bicara', 'lugas'],
+  ['bekerja sama', 'kolaborasi', 'berkolaborasi', 'kerja sama'],
+  ['mencapai', 'menyelesaikan', 'meraih', 'menuntaskan'],
+];
+
+export function generateMockEvaluateAnswer(
+  _wordEn: string,
+  expectedId: string,
+  userInput: string
+): EvaluateAnswerResponse {
+  const normExpected = expectedId.trim().toLowerCase();
+  const normInput = userInput.trim().toLowerCase();
+
+  for (const group of MOCK_ID_SYNONYM_GROUPS) {
+    const expectedInGroup = group.some((g) => normExpected.includes(g));
+    const inputInGroup = group.some((g) => normInput === g);
+    if (expectedInGroup && inputInGroup) {
+      return {
+        verdict: 'synonym',
+        correction: null,
+        reason_id: `"${userInput.trim()}" merupakan sinonim bahasa Indonesia yang setara dengan arti yang diharapkan (mode pratinjau).`,
+        source: 'mock',
+      };
+    }
+  }
+
+  return {
+    verdict: 'wrong',
+    correction: expectedId.trim(),
+    reason_id:
+      'Jawaban belum cocok dengan arti yang dimaksud (mode pratinjau — tambahkan GEMINI_API_KEY untuk evaluasi semantik penuh).',
     source: 'mock',
   };
 }

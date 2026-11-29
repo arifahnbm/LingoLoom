@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BookMarked,
+  BookOpen,
   Flame,
   LayoutDashboard,
   LogOut,
@@ -41,6 +42,7 @@ export function AppNavbar({
 
   const navItems = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/dictionary', label: 'Dictionary', icon: BookOpen },
     { href: '/stories', label: 'Cerita Mikro', icon: BookMarked },
   ];
 
@@ -128,7 +130,7 @@ export function AppNavbar({
       {/* Mobile Subnav */}
       <div className="flex border-t border-slate-100 bg-white px-4 py-2 sm:hidden">
         <div
-          className={`grid w-full gap-2 ${isSuperAdmin ? 'grid-cols-3' : 'grid-cols-2'}`}
+          className={`grid w-full gap-2 ${isSuperAdmin ? 'grid-cols-4' : 'grid-cols-3'}`}
         >
           {navItems.map((item) => {
             const Icon = item.icon;

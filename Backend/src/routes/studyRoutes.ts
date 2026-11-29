@@ -4,6 +4,7 @@ import { supabaseAdmin } from '../config/supabase';
 import { calculateSM2, previewSM2Intervals } from '../services/sm2';
 import { getTodayIsoDate } from '../services/quota';
 import { Card } from '../types/models';
+import { resolveIsMastered } from './dictionaryRoutes';
 
 const router = Router();
 
@@ -75,7 +76,10 @@ router.get('/daily', async (req: Request, res: Response) => {
       return;
     }
 
-    const cards = (dueCards || []) as Card[];
+    const cards = ((dueCards || []) as Card[]).map((c) => ({
+      ...c,
+      is_mastered: resolveIsMastered(c),
+    }));
     res.json({
       title: 'Review Harian',
       mode: 'daily',
@@ -84,6 +88,57 @@ router.get('/daily', async (req: Request, res: Response) => {
   } catch (error) {
     console.error('[GET /api/study/daily] Error:', error);
     res.status(500).json({ error: 'Gagal memuat antrean review harian.' });
+  }
+});
+
+/**
+ * GET /api/study/dictionary?filter=all|mastered|learning
+ * Mengambil kartu dari Dictionary untuk sesi Ulas Hafalan (Typing Recall).
+ */
+router.get('/dictionary', async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+  const filter = String(req.query.filter || 'all').trim().toLowerCase();
+
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('cards')
+      .select('*')
+      .eq('user_id', userId)
+      .order('lapses', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(40);
+
+    if (error) {
+      res.status(500).json({ error: error.message });
+      return;
+    }
+
+    const allCards = ((data || []) as Card[]).map((c) => ({
+      ...c,
+      is_mastered: resolveIsMastered(c),
+    }));
+
+    const filtered = allCards.filter((c) => {
+      if (filter === 'mastered') return c.is_mastered;
+      if (filter === 'learning') return !c.is_mastered;
+      return true;
+    });
+
+    const titleMap: Record<string, string> = {
+      mastered: 'Ulas Hafalan — Mastered',
+      learning: 'Ulas Hafalan — Belum Mastered',
+      all: 'Ulas Hafalan — Semua Kata',
+    };
+
+    res.json({
+      title: titleMap[filter] || titleMap.all,
+      mode: 'dictionary',
+      filter,
+      cards: attachPreviews(filtered),
+    });
+  } catch (error) {
+    console.error('[GET /api/study/dictionary] Error:', error);
+    res.status(500).json({ error: 'Gagal memuat antrean Ulas Hafalan Dictionary.' });
   }
 });
 
