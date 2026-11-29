@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, ArrowRight, Lock, Mail } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Lock, Mail } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { TactileButton } from '@/components/ui/TactileButton';
 import { createClient, isSupabaseClientConfigured } from '@/lib/supabase/client';
@@ -74,8 +74,15 @@ export default function LoginPage() {
         className="pointer-events-none absolute inset-x-0 -top-24 -z-10 mx-auto h-96 max-w-2xl rounded-full bg-gradient-to-tr from-violet-100/80 via-indigo-50/50 to-blue-100/80 blur-3xl"
       />
 
-      <div className="mb-8">
-        <Logo href="/" />
+      <div className="mb-6 flex w-full max-w-md items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Kembali
+        </Link>
+        <Logo href="/" size="sm" />
       </div>
 
       <div className="tactile-card w-full max-w-md p-7 sm:p-8">
