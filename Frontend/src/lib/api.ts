@@ -27,22 +27,24 @@ const ADMIN_EMAIL_STORAGE_KEY = 'lingoloop_admin_email';
 
 export function getAdminToken(): string | null {
   if (typeof window === 'undefined') return null;
-  return window.localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
+  return window.sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
 }
 
 export function getAdminEmail(): string | null {
   if (typeof window === 'undefined') return null;
-  return window.localStorage.getItem(ADMIN_EMAIL_STORAGE_KEY);
+  return window.sessionStorage.getItem(ADMIN_EMAIL_STORAGE_KEY);
 }
 
 export function setAdminSession(token: string, email: string): void {
   if (typeof window === 'undefined') return;
-  window.localStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
-  window.localStorage.setItem(ADMIN_EMAIL_STORAGE_KEY, email);
+  window.sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
+  window.sessionStorage.setItem(ADMIN_EMAIL_STORAGE_KEY, email);
 }
 
 export function clearAdminSession(): void {
   if (typeof window === 'undefined') return;
+  window.sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+  window.sessionStorage.removeItem(ADMIN_EMAIL_STORAGE_KEY);
   window.localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
   window.localStorage.removeItem(ADMIN_EMAIL_STORAGE_KEY);
 }
@@ -289,6 +291,15 @@ export const lingoloopApi = {
       {
         method: 'PUT',
         body: JSON.stringify(payload),
+      },
+      true
+    ),
+
+  deleteAdminUser: (userId: string) =>
+    apiRequest<{ deleted: boolean; user_id: string }>(
+      `/api/admin/users/${userId}`,
+      {
+        method: 'DELETE',
       },
       true
     ),

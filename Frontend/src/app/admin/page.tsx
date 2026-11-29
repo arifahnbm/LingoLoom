@@ -174,41 +174,21 @@ export default function SuperAdminPage() {
     syncSettingsForm(settingsRes.settings);
   }, []);
 
-  // Route Guard: cek token Super Admin khusus (.env login) atau sesi Supabase super_admin
+  // Route Guard: wajib melewati /admin/login terlebih dahulu (tidak auto-verify sesi user biasa)
   useEffect(() => {
     let active = true;
 
     async function verifyAndLoad() {
+      const storedAdminToken = getAdminToken();
+      if (!storedAdminToken) {
+        router.replace('/admin/login');
+        return;
+      }
+
       try {
-        const storedAdminToken = getAdminToken();
-        if (storedAdminToken) {
-          setAdminEmail(getAdminEmail() || 'Super Admin');
-          await loadAllAdminData();
-          if (!active) return;
-          setAuthorized(true);
-          return;
-        }
-
-        const supabase = createClient();
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (!sessionData.session) {
-          router.replace('/admin/login');
-          return;
-        }
-
-        const profileRes = await lingoloopApi.getProfileOverview();
-        if (!active) return;
-
-        if (profileRes.profile.role !== 'super_admin') {
-          router.replace('/admin/login');
-          return;
-        }
-
-        setOverview(profileRes);
-        setAdminEmail(profileRes.profile.email);
+        setAdminEmail(getAdminEmail() || 'Super Admin');
         await loadAllAdminData();
         if (!active) return;
-
         setAuthorized(true);
       } catch (err) {
         if (!active) return;
@@ -346,6 +326,27 @@ export default function SuperAdminPage() {
       loadAllAdminData(),
       fetchFilteredUsers(searchQuery, planFilter),
     ]);
+  };
+
+  const handleDeleteUser = async (targetUser: AdminUserItem) => {
+    const confirmed = window.confirm(
+      `Hapus pengguna "${targetUser.email}" secara permanen?\n\nSemua deck, flashcard, dan riwayat belajar pengguna ini akan ikut terhapus.`
+    );
+    if (!confirmed) return;
+
+    try {
+      await lingoloopApi.deleteAdminUser(targetUser.id);
+      showToast('success', `Pengguna ${targetUser.email} berhasil dihapus.`);
+      await Promise.all([
+        loadAllAdminData(),
+        fetchFilteredUsers(searchQuery, planFilter),
+      ]);
+    } catch (err) {
+      showToast(
+        'error',
+        err instanceof Error ? err.message : 'Gagal menghapus pengguna.'
+      );
+    }
   };
 
   if (checkingAuth || !authorized) {
@@ -780,6 +781,14 @@ export default function SuperAdminPage() {
                             >
                               Kelola Plan
                             </TactileButton>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteUser(u)}
+                              title={`Hapus pengguna ${u.email}`}
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
                           </div>
                         </td>
                       </tr>

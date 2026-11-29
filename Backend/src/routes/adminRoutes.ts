@@ -420,6 +420,40 @@ router.put('/users/:id/api-key', async (req: Request, res: Response) => {
 });
 
 /**
+ * DELETE /api/admin/users/:id
+ * Menghapus pengguna secara permanen dari Supabase Auth (otomatis cascade ke profiles, decks, cards, dll).
+ */
+router.delete('/users/:id', async (req: Request, res: Response) => {
+  const targetUserId = String(req.params.id);
+  if (targetUserId === req.user!.id) {
+    res.status(400).json({ error: 'Tidak dapat menghapus akun kamu sendiri.' });
+    return;
+  }
+
+  try {
+    const { error: authError } = await supabaseAdmin.auth.admin.deleteUser(targetUserId);
+
+    if (authError) {
+      // Fallback: jika user sudah tidak ada di auth.users, hapus baris profiles langsung
+      const { error: profileError } = await supabaseAdmin
+        .from('profiles')
+        .delete()
+        .eq('id', targetUserId);
+
+      if (profileError) {
+        res.status(400).json({ error: authError.message || profileError.message });
+        return;
+      }
+    }
+
+    res.json({ deleted: true, user_id: targetUserId });
+  } catch (error) {
+    console.error('[DELETE /api/admin/users/:id] Error:', error);
+    res.status(500).json({ error: 'Gagal menghapus pengguna.' });
+  }
+});
+
+/**
  * GET /api/admin/transactions
  * Riwayat transaksi manual WhatsApp terbaru (join email & nama user) + ringkasan pemasukan.
  */
