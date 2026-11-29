@@ -121,7 +121,7 @@ export default function StudyZenPage() {
       particleCount: 90,
       spread: 70,
       origin: { y: 0.6 },
-      colors: ['#58CC02', '#1CB0F6', '#FFC800', '#8B5CF6'],
+      colors: ['#7C3AED', '#4F46E5', '#2563EB', '#38BDF8'],
     });
     setTimeout(() => {
       confetti({
@@ -129,14 +129,14 @@ export default function StudyZenPage() {
         angle: 60,
         spread: 55,
         origin: { x: 0.15, y: 0.65 },
-        colors: ['#58CC02', '#FFC800'],
+        colors: ['#7C3AED', '#2563EB'],
       });
       confetti({
         particleCount: 55,
         angle: 120,
         spread: 55,
         origin: { x: 0.85, y: 0.65 },
-        colors: ['#1CB0F6', '#8B5CF6'],
+        colors: ['#4F46E5', '#38BDF8'],
       });
     }, 240);
   }, []);
@@ -201,20 +201,20 @@ export default function StudyZenPage() {
   }, [accent, currentCard, handleRate, isCompleted, isFlipped, loading]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FFFDF9]">
+    <div className="flex min-h-screen flex-col bg-slate-50/70">
       {/* Zen Mode Top Progress Header */}
       <header className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-5 sm:gap-4 sm:px-6">
         <Link
           href="/dashboard"
           aria-label="Keluar dari sesi belajar"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-slate-200 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
         >
-          <X className="h-5 w-5" strokeWidth={2.5} />
+          <X className="h-5 w-5" strokeWidth={2.2} />
         </Link>
 
-        {/* Animated Emerald Progress Bar */}
+        {/* Animated Purple-Blue Progress Bar */}
         <div className="flex-1">
-          <div className="mb-1 flex items-center justify-between text-xs font-extrabold text-slate-500">
+          <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-500">
             <span className="truncate">{sessionTitle}</span>
             <span>
               {totalCards > 0
@@ -222,25 +222,25 @@ export default function StudyZenPage() {
                 : '0 / 0'}
             </span>
           </div>
-          <div className="h-4 w-full overflow-hidden rounded-full border-2 border-slate-200 bg-slate-100">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80">
             <div
-              className="h-full rounded-full bg-[#58CC02] transition-all duration-500 ease-out"
+              className="h-full rounded-full bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 transition-all duration-500 ease-out"
               style={{ width: `${Math.max(progressPercent, totalCards > 0 ? 5 : 0)}%` }}
             />
           </div>
         </div>
 
         {/* Accent Toggle */}
-        <div className="inline-flex shrink-0 rounded-xl border-2 border-slate-200 bg-white p-0.5 text-xs font-black">
+        <div className="inline-flex shrink-0 rounded-xl border border-slate-200 bg-white p-0.5 text-xs font-semibold shadow-sm">
           {(['en-US', 'en-GB'] as SpeechAccent[]).map((acc) => (
             <button
               key={acc}
               type="button"
               onClick={() => setAccent(acc)}
-              className={`rounded-lg px-2.5 py-1.5 transition-colors ${
+              className={`rounded-lg px-2.5 py-1.5 transition-all ${
                 accent === acc
-                  ? 'bg-[#1CB0F6] text-white'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-gradient-to-r from-violet-600 to-blue-600 text-white'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               {acc === 'en-US' ? 'US' : 'UK'}
@@ -252,67 +252,67 @@ export default function StudyZenPage() {
       {/* Main Content */}
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 pb-8 sm:px-6">
         {error && (
-          <div className="mb-5 rounded-2xl border-2 border-rose-200 bg-rose-50 px-5 py-3 text-sm font-bold text-rose-700">
+          <div className="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-3 text-sm font-semibold text-rose-700">
             {error}
           </div>
         )}
 
         {loading ? (
           <div className="mx-auto w-full max-w-xl">
-            <div className="tactile-card h-[420px] animate-pulse bg-slate-100/70" />
+            <div className="tactile-card h-[420px] animate-pulse bg-slate-100/80" />
           </div>
         ) : isCompleted ? (
           /* Layar Selesai Sesi + Confetti + Ajakan Micro-Story */
           <div className="tactile-card mx-auto w-full max-w-xl p-8 text-center">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border-b-4 border-[#D97706] bg-[#FFC800] text-slate-900 shadow-sm">
-              <Trophy className="h-10 w-10" strokeWidth={2.5} />
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 text-white shadow-lg shadow-indigo-500/25">
+              <Trophy className="h-9 w-9" strokeWidth={2.2} />
             </div>
 
-            <h1 className="mt-5 text-3xl font-black text-slate-900">
-              Sesi Selesai! Keren Banget! 🎉
+            <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              Sesi Selesai! Kerja Bagus!
             </h1>
-            <p className="mt-2 text-base font-bold text-slate-500">
+            <p className="mt-2 text-sm font-medium text-slate-500 sm:text-base">
               Otakmu baru saja memperkuat koneksi memori jangka panjang.
             </p>
 
             <div className="mt-6 grid grid-cols-3 gap-3">
-              <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4">
-                <p className="text-2xl font-black text-emerald-700">{reviewedCount}</p>
-                <p className="text-xs font-extrabold text-emerald-600">Kartu Di-review</p>
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
+                <p className="text-2xl font-extrabold text-indigo-700">{reviewedCount}</p>
+                <p className="text-xs font-semibold text-indigo-600">Kartu Di-review</p>
               </div>
-              <div className="rounded-2xl border-2 border-sky-200 bg-sky-50 p-4">
-                <p className="text-2xl font-black text-[#0284C7]">
+              <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+                <p className="text-2xl font-extrabold text-blue-700">
                   {reviewedCount > 0 ? Math.round((rememberedCount / reviewedCount) * 100) : 100}%
                 </p>
-                <p className="text-xs font-extrabold text-[#0284C7]">Daya Ingat</p>
+                <p className="text-xs font-semibold text-blue-600">Daya Ingat</p>
               </div>
-              <div className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4">
-                <p className="inline-flex items-center gap-1 text-2xl font-black text-amber-600">
-                  <Flame className="h-5 w-5 fill-[#FFC800]" />
+              <div className="rounded-xl border border-violet-100 bg-violet-50/60 p-4">
+                <p className="inline-flex items-center gap-1 text-2xl font-extrabold text-violet-700">
+                  <Flame className="h-5 w-5" />
                   {latestStreak ?? 1}
                 </p>
-                <p className="text-xs font-extrabold text-amber-700">Daily Streak</p>
+                <p className="text-xs font-semibold text-violet-600">Daily Streak</p>
               </div>
             </div>
 
             {/* Ajakan membuat Micro-Story */}
-            <div className="mt-6 rounded-2xl border-2 border-violet-200 bg-violet-50/70 p-5 text-left">
+            <div className="mt-6 rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-violet-50/70 to-blue-50/70 p-5 text-left">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8B5CF6] text-white">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-sm">
                   <Sparkles className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="text-base font-black text-violet-950">
+                  <h2 className="text-sm font-bold text-slate-900">
                     Bikin kata tadi makin nempel lewat Micro-Story!
                   </h2>
-                  <p className="mt-0.5 text-xs font-bold text-violet-800/80">
+                  <p className="mt-0.5 text-xs font-medium text-slate-600">
                     AI akan merangkai kata yang baru kamu pelajari & kata sulitmu menjadi cerita
                     bahasa Inggris pendek lengkap dengan audio.
                   </p>
                 </div>
               </div>
               <Link href="/stories" className="mt-4 block">
-                <TactileButton variant="violet" fullWidth>
+                <TactileButton variant="primary" fullWidth>
                   <BookMarked className="h-4 w-4" />
                   Buat Micro-Story Sekarang
                 </TactileButton>
@@ -321,7 +321,7 @@ export default function StudyZenPage() {
 
             <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
               <Link href="/dashboard" className="flex-1">
-                <TactileButton variant="primary" fullWidth>
+                <TactileButton variant="outline" fullWidth>
                   <ArrowLeft className="h-4 w-4" />
                   Kembali ke Dashboard
                 </TactileButton>
@@ -331,13 +331,13 @@ export default function StudyZenPage() {
         ) : !currentCard ? (
           /* Tidak ada kartu yang jatuh tempo */
           <div className="tactile-card mx-auto w-full max-w-xl p-8 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-[#46A302]">
-              <CheckCircle2 className="h-9 w-9" />
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+              <CheckCircle2 className="h-8 w-8" />
             </div>
-            <h1 className="mt-4 text-2xl font-black text-slate-900">
-              Tidak Ada Kartu Jatuh Tempo Saat Ini!
+            <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">
+              Tidak Ada Kartu Jatuh Tempo Saat Ini
             </h1>
-            <p className="mt-2 text-sm font-bold text-slate-500">
+            <p className="mt-2 text-sm font-medium text-slate-500">
               {isDaily
                 ? 'Kamu sudah menuntaskan semua jadwal review hari ini. Tambah kata baru di Dashboard atau latih pemahaman lewat Micro-Story.'
                 : totalInDeck > 0
@@ -371,7 +371,7 @@ export default function StudyZenPage() {
               onFlip={() => setIsFlipped((prev) => !prev)}
             />
 
-            {/* Bottom Controls — Mobile thumb-friendly + Desktop keyboard shortcuts */}
+            {/* Bottom Controls */}
             <div className="mt-7 w-full max-w-xl">
               {!isFlipped ? (
                 <TactileButton
@@ -398,19 +398,19 @@ export default function StudyZenPage() {
                           onClick={() => handleRate(btn.rating)}
                           className="flex-col !gap-0.5 !py-3"
                         >
-                          <span className="text-base font-black">{btn.label}</span>
-                          <span className="text-[11px] font-bold opacity-90">
+                          <span className="text-sm font-bold">{btn.label}</span>
+                          <span className="text-[11px] font-medium opacity-90">
                             {estimate} • [{btn.keyNum}]
                           </span>
                         </TactileButton>
                       );
                     })}
                   </div>
-                  <p className="hidden text-center text-xs font-bold text-slate-400 sm:block">
-                    Shortcut Keyboard: <kbd className="rounded bg-slate-200/70 px-1.5 py-0.5 text-slate-600">Spasi</kbd> balik kartu •{' '}
-                    <kbd className="rounded bg-slate-200/70 px-1.5 py-0.5 text-slate-600">1</kbd>–
-                    <kbd className="rounded bg-slate-200/70 px-1.5 py-0.5 text-slate-600">4</kbd> evaluasi •{' '}
-                    <kbd className="rounded bg-slate-200/70 px-1.5 py-0.5 text-slate-600">A</kbd> audio
+                  <p className="hidden text-center text-xs font-medium text-slate-400 sm:block">
+                    Shortcut Keyboard: <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-slate-600">Spasi</kbd> balik kartu •{' '}
+                    <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-slate-600">1</kbd>–
+                    <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-slate-600">4</kbd> evaluasi •{' '}
+                    <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-slate-600">A</kbd> audio
                   </p>
                 </div>
               )}

@@ -95,23 +95,23 @@ export function DemoFlashcard() {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      {/* Top interactive badge bar */}
+      {/* Top interactive bar */}
       <div className="mb-3 flex items-center justify-between px-1">
-        <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-violet-200 bg-violet-50 px-3 py-1 text-xs font-black text-violet-700">
-          <Sparkles className="h-3.5 w-3.5" />
-          Coba Klik Kartunya!
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 shadow-sm">
+          <Sparkles className="h-3.5 w-3.5 text-violet-600" />
+          Coba Klik Kartunya
         </span>
 
-        <div className="inline-flex rounded-xl border-2 border-slate-200 bg-white p-0.5 text-xs font-extrabold">
+        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 text-xs font-semibold shadow-sm">
           {(['en-US', 'en-GB'] as SpeechAccent[]).map((acc) => (
             <button
               key={acc}
               type="button"
               onClick={() => setAccent(acc)}
-              className={`rounded-lg px-2.5 py-1 transition-colors ${
+              className={`rounded-lg px-2.5 py-1 transition-all ${
                 accent === acc
-                  ? 'bg-[#1CB0F6] text-white'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-gradient-to-r from-violet-600 to-blue-600 text-white'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               {acc === 'en-US' ? 'US' : 'UK'}
@@ -142,49 +142,49 @@ export function DemoFlashcard() {
           {/* Front Face */}
           <div className="backface-hidden tactile-card absolute inset-0 flex flex-col items-center justify-between p-6 text-center">
             <div className="flex w-full items-center justify-between">
-              <span className="rounded-lg border-2 border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide text-[#0284C7]">
+              <span className="rounded-lg border border-indigo-200/80 bg-indigo-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-700">
                 {card.partOfSpeech}
               </span>
-              <span className="text-xs font-extrabold text-slate-400">
+              <span className="text-xs font-semibold text-slate-400">
                 {index + 1} / {DEMO_CARDS.length}
               </span>
             </div>
 
             <div className="flex flex-col items-center">
-              <h3 className="text-4xl font-black tracking-tight text-slate-800 sm:text-5xl">
+              <h3 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
                 {card.word}
               </h3>
-              <p className="mt-2 text-lg font-bold text-slate-400">{card.phonetic}</p>
+              <p className="mt-2 text-base font-medium text-slate-400">{card.phonetic}</p>
 
               <button
                 type="button"
                 onClick={(e) => handleSpeak(e)}
-                className={`mt-6 inline-flex items-center gap-2 rounded-2xl border-b-4 px-5 py-2.5 text-sm font-extrabold text-white transition-all active:translate-y-1 active:border-b-0 ${
+                className={`mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all active:scale-[0.98] ${
                   isSpeaking
-                    ? 'border-[#46A302] bg-[#58CC02]'
-                    : 'border-[#0284C7] bg-[#1CB0F6] hover:bg-[#14A3E8]'
+                    ? 'bg-blue-600 shadow-blue-500/25'
+                    : 'bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 shadow-indigo-500/25 hover:from-violet-700 hover:via-indigo-700 hover:to-blue-700'
                 }`}
               >
-                <Volume2 className={`h-5 w-5 ${isSpeaking ? 'animate-pulse' : ''}`} />
+                <Volume2 className={`h-4 w-4 ${isSpeaking ? 'animate-pulse' : ''}`} />
                 Dengarkan ({accent === 'en-US' ? 'US' : 'UK'})
               </button>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-400">
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
               <RotateCw className="h-3.5 w-3.5" />
               Klik kartu untuk lihat arti & contoh
             </div>
           </div>
 
           {/* Back Face */}
-          <div className="backface-hidden rotate-y-180 tactile-card absolute inset-0 flex flex-col justify-between bg-gradient-to-b from-white to-emerald-50/40 p-6 text-left">
+          <div className="backface-hidden rotate-y-180 tactile-card absolute inset-0 flex flex-col justify-between bg-gradient-to-b from-white to-indigo-50/35 p-6 text-left">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <span className="text-xs font-black uppercase tracking-wider text-[#58CC02]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
                     Arti Bahasa Indonesia
                   </span>
-                  <h4 className="mt-1 text-xl font-black leading-snug text-slate-800">
+                  <h4 className="mt-1 text-lg font-bold leading-snug text-slate-900">
                     {card.meaningId}
                   </h4>
                 </div>
@@ -192,9 +192,9 @@ export function DemoFlashcard() {
                   type="button"
                   onClick={(e) => handleSpeak(e)}
                   title="Putar audio kata"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-b-4 border-[#0284C7] bg-[#1CB0F6] text-white active:translate-y-0.5 active:border-b-0"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow-sm"
                 >
-                  <Volume2 className="h-5 w-5" />
+                  <Volume2 className="h-4 w-4" />
                 </button>
               </div>
 
@@ -203,7 +203,7 @@ export function DemoFlashcard() {
                 {card.synonyms.map((syn) => (
                   <span
                     key={syn}
-                    className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-extrabold text-slate-600"
+                    className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600"
                   >
                     {syn}
                   </span>
@@ -215,18 +215,18 @@ export function DemoFlashcard() {
                 {card.examples.map((ex, i) => (
                   <div
                     key={i}
-                    className="rounded-xl border-2 border-slate-100 bg-white p-3 text-sm"
+                    className="rounded-xl border border-slate-200/80 bg-white p-3 text-sm"
                   >
-                    <p className="font-bold leading-relaxed text-slate-800">
+                    <p className="font-semibold leading-relaxed text-slate-800">
                       {renderHighlightedSentence(ex.en, card.word)}
                     </p>
-                    <p className="mt-1 text-xs font-semibold text-slate-500">{ex.id}</p>
+                    <p className="mt-1 text-xs font-medium text-slate-500">{ex.id}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="text-center text-xs font-extrabold text-slate-400">
+            <div className="text-center text-xs font-medium text-slate-400">
               Klik lagi untuk kembali ke depan
             </div>
           </div>
@@ -239,9 +239,9 @@ export function DemoFlashcard() {
           type="button"
           onClick={() => handleNavigate(-1)}
           aria-label="Kata sebelumnya"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-slate-200 border-b-4 bg-white text-slate-600 transition-all hover:bg-slate-50 active:translate-y-0.5 active:border-b-2"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition-all hover:border-indigo-200 hover:bg-indigo-50/50 hover:text-indigo-700"
         >
-          <ChevronLeft className="h-5 w-5" />
+          <ChevronLeft className="h-4 w-4" />
         </button>
         <div className="flex gap-1.5">
           {DEMO_CARDS.map((c, idx) => (
@@ -253,8 +253,10 @@ export function DemoFlashcard() {
                 setIndex(idx);
               }}
               aria-label={`Pilih kartu ${c.word}`}
-              className={`h-2.5 rounded-full transition-all ${
-                idx === index ? 'w-7 bg-[#58CC02]' : 'w-2.5 bg-slate-300'
+              className={`h-2 rounded-full transition-all ${
+                idx === index
+                  ? 'w-7 bg-gradient-to-r from-violet-600 to-blue-600'
+                  : 'w-2 bg-slate-300'
               }`}
             />
           ))}
@@ -263,9 +265,9 @@ export function DemoFlashcard() {
           type="button"
           onClick={() => handleNavigate(1)}
           aria-label="Kata berikutnya"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-slate-200 border-b-4 bg-white text-slate-600 transition-all hover:bg-slate-50 active:translate-y-0.5 active:border-b-2"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition-all hover:border-indigo-200 hover:bg-indigo-50/50 hover:text-indigo-700"
         >
-          <ChevronRight className="h-5 w-5" />
+          <ChevronRight className="h-4 w-4" />
         </button>
       </div>
     </div>

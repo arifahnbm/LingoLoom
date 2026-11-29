@@ -32,29 +32,29 @@ const THEME_STYLES: Record<
   { badge: string; bar: string; iconBg: string }
 > = {
   emerald: {
-    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    bar: 'bg-[#58CC02]',
-    iconBg: 'bg-[#58CC02] border-[#46A302] text-white',
+    badge: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+    bar: 'bg-gradient-to-r from-violet-600 to-blue-600',
+    iconBg: 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm shadow-indigo-500/20',
   },
   sky: {
-    badge: 'bg-sky-50 text-[#0284C7] border-sky-200',
-    bar: 'bg-[#1CB0F6]',
-    iconBg: 'bg-[#1CB0F6] border-[#0284C7] text-white',
+    badge: 'bg-blue-50 text-blue-700 border-blue-200/80',
+    bar: 'bg-gradient-to-r from-indigo-600 to-sky-500',
+    iconBg: 'bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-sm shadow-blue-500/20',
   },
   amber: {
-    badge: 'bg-amber-50 text-amber-800 border-amber-200',
-    bar: 'bg-[#FFC800]',
-    iconBg: 'bg-[#FFC800] border-[#D97706] text-slate-900',
+    badge: 'bg-violet-50 text-violet-700 border-violet-200/80',
+    bar: 'bg-gradient-to-r from-purple-600 to-indigo-500',
+    iconBg: 'bg-gradient-to-br from-purple-600 to-violet-600 text-white shadow-sm shadow-purple-500/20',
   },
   violet: {
-    badge: 'bg-violet-50 text-violet-700 border-violet-200',
-    bar: 'bg-[#8B5CF6]',
-    iconBg: 'bg-[#8B5CF6] border-[#6D28D9] text-white',
+    badge: 'bg-violet-50 text-violet-700 border-violet-200/80',
+    bar: 'bg-gradient-to-r from-violet-600 to-blue-600',
+    iconBg: 'bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-sm shadow-violet-500/20',
   },
   coral: {
-    badge: 'bg-rose-50 text-rose-700 border-rose-200',
-    bar: 'bg-[#FF4B4B]',
-    iconBg: 'bg-[#FF4B4B] border-[#DC2626] text-white',
+    badge: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200/80',
+    bar: 'bg-gradient-to-r from-fuchsia-600 to-violet-600',
+    iconBg: 'bg-gradient-to-br from-fuchsia-600 to-violet-600 text-white shadow-sm shadow-fuchsia-500/20',
   },
 };
 
@@ -151,7 +151,7 @@ export default function DashboardPage() {
     'Pembelajar';
 
   return (
-    <div className="min-h-screen bg-[#FFFDF9] pb-16">
+    <div className="min-h-screen bg-slate-50/70 pb-16">
       <AppNavbar
         streakCount={streakCount}
         plan={overview?.profile.plan || 'free'}
@@ -162,7 +162,7 @@ export default function DashboardPage() {
       <main className="mx-auto max-w-6xl space-y-7 px-4 pt-7 sm:px-6">
         {/* Error banner */}
         {error && (
-          <div className="rounded-2xl border-2 border-rose-200 bg-rose-50 px-5 py-4 text-sm font-bold text-rose-700">
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-semibold text-rose-700">
             {error}
           </div>
         )}
@@ -170,35 +170,38 @@ export default function DashboardPage() {
         {/* Top Stats + Hero Review Banner */}
         <section className="grid gap-5 lg:grid-cols-12">
           {/* Daily Review CTA Banner */}
-          <div className="relative overflow-hidden rounded-3xl border-2 border-emerald-300 border-b-4 bg-gradient-to-br from-emerald-50 via-white to-sky-50/70 p-6 shadow-sm sm:p-7 lg:col-span-8">
+          <div className="relative overflow-hidden rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 p-6 text-white shadow-lg shadow-indigo-500/15 sm:p-7 lg:col-span-8">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-emerald-200 bg-white px-3 py-1 text-xs font-black text-emerald-700">
-                  <Flame className="h-3.5 w-3.5 fill-[#FFC800] text-amber-500" />
-                  Halo, {displayName}!
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Halo, {displayName}
                 </span>
-                <h1 className="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+                <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                   {dueToday > 0
-                    ? `Ada ${dueToday} kata siap di-review hari ini!`
-                    : 'Semua review hari ini sudah tuntas! 🎉'}
+                    ? `Ada ${dueToday} kata siap di-review hari ini`
+                    : 'Semua review hari ini sudah tuntas!'}
                 </h1>
-                <p className="mt-1.5 text-sm font-bold text-slate-600">
+                <p className="mt-1.5 text-sm font-medium text-indigo-100">
                   {dueToday > 0
-                    ? 'Selesaikan sesi singkat 5 menit untuk menjaga Daily Streak tetap menyala.'
+                    ? 'Selesaikan sesi singkat 5 menit untuk menjaga Daily Streak tetap konsisten.'
                     : 'Tambahkan kata baru di bawah atau baca Micro-Story untuk memperkuat ingatan.'}
                 </p>
               </div>
 
               <div className="flex shrink-0 flex-col gap-2.5 sm:items-end">
                 <Link href="/study/daily">
-                  <TactileButton variant="primary" size="lg" className="w-full sm:w-auto">
-                    <Play className="h-5 w-5 fill-current" />
+                  <button
+                    type="button"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-700 shadow-md transition-all hover:bg-indigo-50 sm:w-auto"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
                     Mulai Review Hari Ini ({dueToday} Kata)
-                  </TactileButton>
+                  </button>
                 </Link>
                 <Link
                   href="/stories"
-                  className="inline-flex items-center justify-center gap-1.5 text-xs font-black text-violet-700 hover:underline"
+                  className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-indigo-100 hover:text-white hover:underline"
                 >
                   <BookMarked className="h-3.5 w-3.5" />
                   Atau buat Micro-Story dari kata sulitmu →
@@ -210,24 +213,28 @@ export default function DashboardPage() {
           {/* Quick Stats */}
           <div className="grid grid-cols-2 gap-4 lg:col-span-4">
             <div className="tactile-card flex flex-col justify-between p-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
-                <Flame className="h-5 w-5 fill-[#FFC800]" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <Flame className="h-5 w-5" />
               </div>
               <div className="mt-3">
-                <p className="text-3xl font-black text-slate-900">{streakCount}</p>
-                <p className="text-xs font-extrabold uppercase tracking-wide text-slate-500">
+                <p className="text-3xl font-extrabold tracking-tight text-slate-900">
+                  {streakCount}
+                </p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Daily Streak
                 </p>
               </div>
             </div>
 
             <div className="tactile-card flex flex-col justify-between p-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-[#46A302]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                 <Award className="h-5 w-5" />
               </div>
               <div className="mt-3">
-                <p className="text-3xl font-black text-slate-900">{masteredWords}</p>
-                <p className="text-xs font-extrabold uppercase tracking-wide text-slate-500">
+                <p className="text-3xl font-extrabold tracking-tight text-slate-900">
+                  {masteredWords}
+                </p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Mastered / {totalWords} Kata
                 </p>
               </div>
@@ -248,20 +255,22 @@ export default function DashboardPage() {
         <section>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Layers className="h-5 w-5 text-[#1CB0F6]" strokeWidth={2.5} />
-              <h2 className="text-xl font-black text-slate-900">Deck Kosa Katamu</h2>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-black text-slate-600">
+              <Layers className="h-5 w-5 text-indigo-600" strokeWidth={2.2} />
+              <h2 className="text-xl font-bold tracking-tight text-slate-900">
+                Deck Kosa Katamu
+              </h2>
+              <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-600">
                 {decks.length}
               </span>
             </div>
 
             <TactileButton
               type="button"
-              variant="secondary"
+              variant="primary"
               size="sm"
               onClick={() => setIsCreateDeckOpen(true)}
             >
-              <Plus className="h-4 w-4" strokeWidth={3} />
+              <Plus className="h-4 w-4" strokeWidth={2.5} />
               Buat Deck Baru
             </TactileButton>
           </div>
@@ -269,18 +278,18 @@ export default function DashboardPage() {
           {loading ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="tactile-card h-52 animate-pulse bg-slate-100/70 p-6" />
+                <div key={n} className="tactile-card h-52 animate-pulse bg-slate-100/80 p-6" />
               ))}
             </div>
           ) : decks.length === 0 ? (
             <div className="tactile-card flex flex-col items-center justify-center p-10 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-100 text-[#0284C7]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
                 <BookOpen className="h-7 w-7" />
               </div>
-              <h3 className="mt-4 text-xl font-black text-slate-800">
+              <h3 className="mt-4 text-xl font-bold text-slate-900">
                 Belum ada Deck Kosa Kata
               </h3>
-              <p className="mt-1 max-w-md text-sm font-bold text-slate-500">
+              <p className="mt-1 max-w-md text-sm font-medium text-slate-500">
                 Buat deck pertamamu (misalnya &ldquo;Kosa Kata Harian&rdquo; atau &ldquo;IELTS
                 Reading&rdquo;) untuk mulai menyimpan flashcard.
               </p>
@@ -290,7 +299,7 @@ export default function DashboardPage() {
                 className="mt-5"
                 onClick={() => setIsCreateDeckOpen(true)}
               >
-                <Plus className="h-4 w-4" strokeWidth={3} />
+                <Plus className="h-4 w-4" strokeWidth={2.5} />
                 Buat Deck Pertama
               </TactileButton>
             </div>
@@ -301,19 +310,19 @@ export default function DashboardPage() {
                 return (
                   <div
                     key={deck.id}
-                    className="tactile-card group flex flex-col justify-between p-5 transition-transform hover:-translate-y-0.5"
+                    className="tactile-card group flex flex-col justify-between p-5 transition-all hover:-translate-y-0.5 hover:border-indigo-200/80 hover:shadow-md"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div
-                          className={`flex h-11 w-11 items-center justify-center rounded-xl border-b-4 ${theme.iconBg}`}
+                          className={`flex h-11 w-11 items-center justify-center rounded-xl ${theme.iconBg}`}
                         >
                           <DeckIcon icon={deck.icon} />
                         </div>
 
                         <div className="flex items-center gap-1.5">
                           <span
-                            className={`rounded-full border px-2.5 py-0.5 text-xs font-black ${theme.badge}`}
+                            className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${theme.badge}`}
                           >
                             {deck.due_cards > 0
                               ? `${deck.due_cards} jatuh tempo`
@@ -330,20 +339,22 @@ export default function DashboardPage() {
                         </div>
                       </div>
 
-                      <h3 className="mt-4 text-lg font-black text-slate-800">{deck.title}</h3>
-                      <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-xs font-bold leading-relaxed text-slate-500">
+                      <h3 className="mt-4 text-lg font-bold tracking-tight text-slate-900">
+                        {deck.title}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-xs font-medium leading-relaxed text-slate-500">
                         {deck.description || 'Koleksi flashcard kosa kata bahasa Inggris.'}
                       </p>
 
                       {/* Progress Penguasaan */}
                       <div className="mt-4">
-                        <div className="mb-1.5 flex items-center justify-between text-xs font-extrabold">
+                        <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
                           <span className="text-slate-500">
                             Penguasaan ({deck.mastered_cards}/{deck.total_cards})
                           </span>
-                          <span className="text-slate-700">{deck.progress_percent}%</span>
+                          <span className="text-slate-800">{deck.progress_percent}%</span>
                         </div>
-                        <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${theme.bar}`}
                             style={{ width: `${Math.max(deck.progress_percent, 4)}%` }}
@@ -361,7 +372,7 @@ export default function DashboardPage() {
                           fullWidth
                           disabled={deck.total_cards === 0}
                         >
-                          <Play className="h-4 w-4 fill-current" />
+                          <Play className="h-3.5 w-3.5 fill-current" />
                           Belajar
                         </TactileButton>
                       </Link>
@@ -382,13 +393,13 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setIsCreateDeckOpen(true)}
-                className="flex min-h-[220px] flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-slate-300 bg-white/60 p-6 text-slate-500 transition-all hover:border-[#1CB0F6] hover:bg-sky-50/40 hover:text-[#0284C7]"
+                className="flex min-h-[220px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-slate-300 bg-white/70 p-6 text-slate-500 transition-all hover:border-indigo-400 hover:bg-indigo-50/40 hover:text-indigo-700"
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100">
-                  <Plus className="h-6 w-6" strokeWidth={3} />
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100">
+                  <Plus className="h-5 w-5" strokeWidth={2.5} />
                 </span>
-                <span className="text-base font-black">+ Buat Deck Baru</span>
-                <span className="text-xs font-bold text-slate-400">
+                <span className="text-sm font-bold">+ Buat Deck Baru</span>
+                <span className="text-xs font-medium text-slate-400">
                   Kelompokkan kata sesuai topikmu
                 </span>
               </button>

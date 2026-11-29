@@ -84,23 +84,28 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#FFFDF9] px-4 py-12">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-slate-50/70 px-4 py-12">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-24 -z-10 mx-auto h-96 max-w-2xl rounded-full bg-gradient-to-tr from-violet-100/80 via-indigo-50/50 to-blue-100/80 blur-3xl"
+      />
+
       <div className="mb-8">
         <Logo href="/" />
       </div>
 
       <div className="tactile-card w-full max-w-md p-7 sm:p-8">
         <div className="text-center">
-          <h1 className="text-2xl font-black text-slate-900 sm:text-3xl">
-            Mulai Petualangan Kosa Katamu!
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            Mulai Belajar di LingoLoop
           </h1>
-          <p className="mt-1.5 text-sm font-bold text-slate-500">
+          <p className="mt-1.5 text-sm font-medium text-slate-500">
             Gratis selamanya untuk flashcard tak terbatas + SRS SM-2.
           </p>
         </div>
 
         {!isSupabaseClientConfigured && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border-2 border-amber-200 bg-amber-50 p-3.5 text-xs font-bold text-amber-800">
+          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-medium text-amber-800">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <span>
               Isi <code>NEXT_PUBLIC_SUPABASE_URL</code> dan{' '}
@@ -141,14 +146,16 @@ export default function RegisterPage() {
         </div>
 
         <div className="my-5 flex items-center gap-3">
-          <div className="h-0.5 flex-1 bg-slate-100" />
-          <span className="text-xs font-extrabold uppercase text-slate-400">atau email</span>
-          <div className="h-0.5 flex-1 bg-slate-100" />
+          <div className="h-px flex-1 bg-slate-200" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            atau email
+          </span>
+          <div className="h-px flex-1 bg-slate-200" />
         </div>
 
         <form onSubmit={handleRegister} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Nama Lengkap
             </label>
             <div className="relative">
@@ -159,13 +166,13 @@ export default function RegisterPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Misal: Nadia Pratama"
-                className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/70 py-3 pl-10 pr-4 text-sm font-bold text-slate-800 focus:border-[#58CC02] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Email
             </label>
             <div className="relative">
@@ -176,13 +183,13 @@ export default function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@email.com"
-                className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/70 py-3 pl-10 pr-4 text-sm font-bold text-slate-800 focus:border-[#58CC02] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Kata Sandi (min. 6 karakter)
             </label>
             <div className="relative">
@@ -194,33 +201,33 @@ export default function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Buat kata sandi yang aman"
-                className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/70 py-3 pl-10 pr-4 text-sm font-bold text-slate-800 focus:border-[#58CC02] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
           </div>
 
           {error && (
-            <div className="rounded-xl border-2 border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
               {error}
             </div>
           )}
 
           {infoMsg && (
-            <div className="flex items-start gap-2 rounded-xl border-2 border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-700">
+            <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-700">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{infoMsg}</span>
             </div>
           )}
 
           <TactileButton type="submit" variant="primary" size="lg" fullWidth disabled={loading}>
-            <Sparkles className="h-5 w-5" />
+            <Sparkles className="h-4 w-4" />
             {loading ? 'Membuat Akun...' : 'Buat Akun Gratis'}
           </TactileButton>
         </form>
 
-        <p className="mt-6 text-center text-sm font-bold text-slate-500">
+        <p className="mt-6 text-center text-sm font-medium text-slate-500">
           Sudah punya akun?{' '}
-          <Link href="/login" className="font-black text-[#1CB0F6] hover:underline">
+          <Link href="/login" className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline">
             Masuk di sini
           </Link>
         </p>

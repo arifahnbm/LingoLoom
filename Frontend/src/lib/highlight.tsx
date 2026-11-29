@@ -20,7 +20,7 @@ export function renderHighlightedSentence(sentence: string, targetWord: string):
       return (
         <mark
           key={index}
-          className="rounded-md bg-amber-100 px-1.5 py-0.5 font-extrabold text-amber-900 ring-1 ring-amber-300/80"
+          className="rounded-md bg-indigo-50 px-1.5 py-0.5 font-bold text-indigo-700 ring-1 ring-indigo-200/80"
         >
           {part}
         </mark>

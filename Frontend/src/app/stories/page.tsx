@@ -113,7 +113,7 @@ export default function StoriesPage() {
     : 'AI Micro-Story';
 
   return (
-    <div className="min-h-screen bg-[#FFFDF9] pb-16">
+    <div className="min-h-screen bg-slate-50/70 pb-16">
       <AppNavbar
         streakCount={overview?.stats.streak_count ?? 0}
         plan={overview?.profile.plan || 'free'}
@@ -123,23 +123,23 @@ export default function StoriesPage() {
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 pt-7 sm:px-6">
         {/* Hero Generator Banner */}
-        <section className="tactile-card bg-gradient-to-r from-violet-50/80 via-white to-amber-50/70 p-6 sm:p-7">
+        <section className="tactile-card bg-gradient-to-r from-white via-violet-50/40 to-blue-50/50 p-6 sm:p-7">
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-violet-200 bg-violet-100 px-3 py-1 text-xs font-black text-violet-700">
-                  <Sparkles className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                  <Sparkles className="h-3.5 w-3.5 text-violet-600" />
                   Contextual Micro-Stories
                 </span>
-                <span className="rounded-full border-2 border-amber-200 bg-amber-50 px-3 py-1 text-xs font-black text-amber-800">
+                <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600">
                   {quotaLabel}
                 </span>
               </div>
 
-              <h1 className="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
                 Belajar Kata Sulit Lewat Cerita Pendek Interaktif
               </h1>
-              <p className="mt-1.5 max-w-2xl text-sm font-bold text-slate-600">
+              <p className="mt-1.5 max-w-2xl text-sm font-medium text-slate-600">
                 AI otomatis memilih 5–7 kata dengan tingkat lupa tertinggi atau kata terbarumu,
                 lalu merangkainya menjadi cerita seru lengkap dengan tooltip arti dan audio.
               </p>
@@ -150,7 +150,7 @@ export default function StoriesPage() {
                 value={level}
                 onChange={(e) => setLevel(e.target.value as StoryLevel)}
                 aria-label="Tingkat kesulitan cerita"
-                className="rounded-xl border-2 border-slate-200 bg-white px-3.5 py-3 text-sm font-extrabold text-slate-700 focus:border-[#8B5CF6] focus:outline-none"
+                className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               >
                 <option value="beginner">Level: Pemula (A2–B1)</option>
                 <option value="intermediate">Level: Menengah (B1–B2)</option>
@@ -159,20 +159,20 @@ export default function StoriesPage() {
 
               <TactileButton
                 type="button"
-                variant="violet"
+                variant="primary"
                 size="lg"
                 onClick={handleGenerateStory}
                 disabled={generating}
                 className="shrink-0"
               >
-                <Wand2 className={`h-5 w-5 ${generating ? 'animate-spin' : ''}`} />
+                <Wand2 className={`h-4 w-4 ${generating ? 'animate-spin' : ''}`} />
                 {generating ? 'Merangkai Cerita AI...' : 'Buat Cerita dari Kata Sulitku'}
               </TactileButton>
             </div>
           </div>
 
           {error && (
-            <div className="mt-4 rounded-xl border-2 border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
+            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
               {error}
             </div>
           )}
@@ -180,16 +180,16 @@ export default function StoriesPage() {
 
         {/* Loading skeleton while generating */}
         {generating && (
-          <div className="tactile-card animate-pulse space-y-4 border-violet-200 bg-violet-50/40 p-7">
-            <div className="flex items-center gap-2 text-sm font-black text-violet-700">
+          <div className="tactile-card animate-pulse space-y-4 border-indigo-200 bg-indigo-50/40 p-7">
+            <div className="flex items-center gap-2 text-sm font-semibold text-indigo-700">
               <Sparkles className="h-4 w-4 animate-spin" />
               Sedang menenun kosa katamu menjadi cerita bahasa Inggris yang menarik...
             </div>
-            <div className="h-7 w-2/3 rounded-xl bg-violet-100" />
+            <div className="h-7 w-2/3 rounded-xl bg-indigo-100" />
             <div className="space-y-2.5">
-              <div className="h-4 w-full rounded-lg bg-violet-100" />
-              <div className="h-4 w-11/12 rounded-lg bg-violet-100" />
-              <div className="h-4 w-10/12 rounded-lg bg-violet-100" />
+              <div className="h-4 w-full rounded-lg bg-indigo-100" />
+              <div className="h-4 w-11/12 rounded-lg bg-indigo-100" />
+              <div className="h-4 w-10/12 rounded-lg bg-indigo-100" />
             </div>
           </div>
         )}
@@ -197,26 +197,26 @@ export default function StoriesPage() {
         {/* Stories Workspace */}
         {loading ? (
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="tactile-card h-64 animate-pulse bg-slate-100/70 lg:col-span-4" />
-            <div className="tactile-card h-96 animate-pulse bg-slate-100/70 lg:col-span-8" />
+            <div className="tactile-card h-64 animate-pulse bg-slate-100/80 lg:col-span-4" />
+            <div className="tactile-card h-96 animate-pulse bg-slate-100/80 lg:col-span-8" />
           </div>
         ) : stories.length === 0 ? (
           <div className="tactile-card flex flex-col items-center justify-center p-12 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-100 text-violet-600">
-              <BookMarked className="h-8 w-8" />
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+              <BookMarked className="h-7 w-7" />
             </div>
-            <h2 className="mt-4 text-xl font-black text-slate-800">
+            <h2 className="mt-4 text-xl font-bold text-slate-900">
               Belum Ada Micro-Story Tersimpan
             </h2>
-            <p className="mt-2 max-w-md text-sm font-bold text-slate-500">
-              Klik tombol <strong>&ldquo;Buat Cerita dari Kata Sulitku&rdquo;</strong> di atas
+            <p className="mt-2 max-w-md text-sm font-medium text-slate-500">
+              Klik tombol <strong className="font-semibold text-slate-800">&ldquo;Buat Cerita dari Kata Sulitku&rdquo;</strong> di atas
               untuk menghasilkan cerita pertamamu, atau pastikan kamu sudah memiliki minimal 3
               kartu di Dashboard.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <TactileButton
                 type="button"
-                variant="violet"
+                variant="primary"
                 onClick={handleGenerateStory}
                 disabled={generating}
               >
@@ -235,7 +235,7 @@ export default function StoriesPage() {
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Story List Sidebar */}
             <aside className="space-y-3 lg:col-span-4">
-              <h2 className="px-1 text-sm font-black uppercase tracking-wider text-slate-400">
+              <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-400">
                 Koleksi Ceritamu ({stories.length})
               </h2>
               <div className="space-y-2.5">
@@ -256,17 +256,17 @@ export default function StoriesPage() {
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') setActiveStoryId(story.id);
                       }}
-                      className={`group flex cursor-pointer items-start justify-between gap-2 rounded-2xl border-2 border-b-4 p-4 transition-all ${
+                      className={`group flex cursor-pointer items-start justify-between gap-2 rounded-2xl border p-4 transition-all ${
                         isActive
-                          ? 'border-violet-400 bg-violet-50/70 shadow-sm'
-                          : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
+                          ? 'border-indigo-300 bg-indigo-50/70 shadow-sm'
+                          : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/60'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <h3 className="line-clamp-2 text-base font-black text-slate-800">
+                        <h3 className="line-clamp-2 text-sm font-bold text-slate-900">
                           {story.title}
                         </h3>
-                        <div className="mt-1.5 flex items-center gap-2 text-xs font-bold text-slate-400">
+                        <div className="mt-1.5 flex items-center gap-2 text-xs font-medium text-slate-400">
                           <Calendar className="h-3.5 w-3.5" />
                           <span>{formattedDate}</span>
                           <span>•</span>

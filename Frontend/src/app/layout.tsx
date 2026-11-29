@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { Nunito } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
-const nunito = Nunito({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800', '900'],
-  variable: '--font-nunito',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-plus-jakarta',
   display: 'swap',
 });
 
@@ -21,8 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={nunito.variable}>
-      <body className="min-h-screen bg-[#FFFDF9] font-sans text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950">
+    <html lang="id" className={plusJakarta.variable}>
+      <body className="min-h-screen bg-white font-sans text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-950">
         {children}
       </body>
     </html>

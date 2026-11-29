@@ -28,32 +28,32 @@ const ACTION_OPTIONS: ActionOption[] = [
     title: 'Pro 30 Hari',
     subtitle: 'Perpanjang / aktifkan 1 bulan',
     icon: Calendar,
-    accentClass: 'bg-emerald-100 text-[#46A302]',
-    activeBorder: 'border-[#58CC02] bg-emerald-50/70',
+    accentClass: 'bg-indigo-50 text-indigo-600',
+    activeBorder: 'border-indigo-500 bg-indigo-50/60 ring-1 ring-indigo-500/20',
   },
   {
     id: 'pro_365d',
     title: 'Pro 1 Tahun',
     subtitle: 'Aktif selama 365 hari penuh',
     icon: Crown,
-    accentClass: 'bg-sky-100 text-[#0284C7]',
-    activeBorder: 'border-[#1CB0F6] bg-sky-50/70',
+    accentClass: 'bg-blue-50 text-blue-600',
+    activeBorder: 'border-blue-500 bg-blue-50/60 ring-1 ring-blue-500/20',
   },
   {
     id: 'pro_lifetime',
     title: 'Pro Lifetime',
     subtitle: 'Aktif selamanya tanpa expired',
     icon: InfinityIcon,
-    accentClass: 'bg-violet-100 text-violet-700',
-    activeBorder: 'border-[#8B5CF6] bg-violet-50/70',
+    accentClass: 'bg-violet-50 text-violet-600',
+    activeBorder: 'border-violet-500 bg-violet-50/60 ring-1 ring-violet-500/20',
   },
   {
     id: 'downgrade_free',
     title: 'Turunkan ke Gratis',
     subtitle: 'Cabut akses Pro & reset ke Free',
     icon: ArrowDownCircle,
-    accentClass: 'bg-rose-100 text-rose-600',
-    activeBorder: 'border-[#FF4B4B] bg-rose-50/70',
+    accentClass: 'bg-rose-50 text-rose-600',
+    activeBorder: 'border-rose-500 bg-rose-50/60 ring-1 ring-rose-500/20',
   },
 ];
 
@@ -134,8 +134,10 @@ export function ManageSubscriptionModal({
       <div className="tactile-card max-h-[90vh] w-full max-w-lg overflow-y-auto p-6">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-xl font-black text-slate-900">Kelola Langganan User</h3>
-            <p className="mt-0.5 text-sm font-bold text-slate-500">
+            <h3 className="text-xl font-bold tracking-tight text-slate-900">
+              Kelola Langganan User
+            </h3>
+            <p className="mt-0.5 text-sm font-medium text-slate-500">
               {user.full_name ? `${user.full_name} • ` : ''}
               <span className="text-slate-700">{user.email}</span>
             </p>
@@ -150,9 +152,9 @@ export function ManageSubscriptionModal({
         </div>
 
         {/* Current Plan Info */}
-        <div className="mb-5 rounded-2xl border-2 border-slate-100 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-600">
+        <div className="mb-5 rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-600">
           Status saat ini:{' '}
-          <span className="font-black text-slate-900">
+          <span className="font-bold text-slate-900">
             {user.effective_plan === 'pro'
               ? user.is_lifetime
                 ? 'Pro Lifetime'
@@ -162,7 +164,7 @@ export function ManageSubscriptionModal({
               : 'Gratis'}
           </span>
           {user.effective_plan === 'pro' && !user.is_lifetime && (
-            <span className="mt-1 block text-[11px] text-emerald-700">
+            <span className="mt-1 block text-[11px] text-indigo-700">
               *Perpanjangan 30 hari / 1 tahun akan otomatis ditambahkan dari tanggal kedaluwarsa yang ada.
             </span>
           )}
@@ -171,7 +173,7 @@ export function ManageSubscriptionModal({
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Action Card Picker */}
           <div>
-            <label className="mb-2 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Pilih Aksi Paket
             </label>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -183,20 +185,20 @@ export function ManageSubscriptionModal({
                     key={opt.id}
                     type="button"
                     onClick={() => handleSelectAction(opt.id)}
-                    className={`flex items-start gap-3 rounded-2xl border-2 border-b-4 p-3.5 text-left transition-all ${
+                    className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-all ${
                       isSelected
                         ? opt.activeBorder
-                        : 'border-slate-200 bg-white hover:bg-slate-50'
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
                     }`}
                   >
                     <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${opt.accentClass}`}
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${opt.accentClass}`}
                     >
                       <Icon className="h-4 w-4" />
                     </span>
                     <div>
-                      <p className="text-sm font-black text-slate-800">{opt.title}</p>
-                      <p className="text-[11px] font-bold text-slate-500">{opt.subtitle}</p>
+                      <p className="text-sm font-bold text-slate-900">{opt.title}</p>
+                      <p className="text-[11px] font-medium text-slate-500">{opt.subtitle}</p>
                     </div>
                   </button>
                 );
@@ -207,11 +209,11 @@ export function ManageSubscriptionModal({
           {/* Payment Nominal */}
           {action !== 'downgrade_free' && (
             <div>
-              <div className="mb-1 flex items-center justify-between">
-                <label className="text-xs font-extrabold uppercase tracking-wide text-slate-500">
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Nominal Pembayaran (Rp)
                 </label>
-                <span className="text-xs font-black text-[#46A302]">
+                <span className="text-xs font-bold text-indigo-600">
                   {formatRupiah(amountIdr)}
                 </span>
               </div>
@@ -221,14 +223,14 @@ export function ManageSubscriptionModal({
                 step={1000}
                 value={amountIdr}
                 onChange={(e) => setAmountIdr(Math.max(0, Number(e.target.value)))}
-                className="w-full rounded-xl border-2 border-slate-200 bg-white px-3.5 py-2.5 text-sm font-extrabold text-slate-800 focus:border-[#58CC02] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
           )}
 
           {/* Notes */}
           <div>
-            <label className="mb-1 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Catatan WhatsApp / Pembayaran
             </label>
             <input
@@ -236,17 +238,17 @@ export function ManageSubscriptionModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder='Contoh: "Transfer BCA / QRIS via WA"'
-              className="w-full rounded-xl border-2 border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:border-[#1CB0F6] focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 
           {error && (
-            <div className="rounded-xl border-2 border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
               {error}
             </div>
           )}
 
-          <div className="flex justify-end gap-2.5 border-t-2 border-slate-100 pt-4">
+          <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
             <TactileButton type="button" variant="outline" onClick={onClose}>
               Batal
             </TactileButton>

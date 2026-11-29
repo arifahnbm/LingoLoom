@@ -184,20 +184,20 @@ export function QuickAddVocab({
   return (
     <section className="tactile-card p-5 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
-            <Sparkles className="h-4 w-4" strokeWidth={2.5} />
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-sm shadow-indigo-500/20">
+            <Sparkles className="h-4 w-4" strokeWidth={2.2} />
           </span>
           <div>
-            <h2 className="text-lg font-black text-slate-800">Tambah Kosa Kata Cepat</h2>
-            <p className="text-xs font-bold text-slate-500">
-              Ketik 1 kata bahasa Inggris — biarkan AI mengisi arti, phonetic, dan contoh kalimat dalam 5 detik!
+            <h2 className="text-base font-bold text-slate-900">Tambah Kosa Kata Cepat</h2>
+            <p className="text-xs font-medium text-slate-500">
+              Ketik 1 kata bahasa Inggris — biarkan AI mengisi arti, phonetic, dan contoh kalimat dalam 5 detik.
             </p>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-violet-200 bg-violet-50 px-3 py-1 text-xs font-black text-violet-700">
-          <Sparkles className="h-3.5 w-3.5" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+          <Sparkles className="h-3.5 w-3.5 text-violet-600" />
           {quotaText}
         </span>
       </div>
@@ -216,16 +216,16 @@ export function QuickAddVocab({
               }
             }}
             placeholder='Ketik kata Inggris, misal: "Ubiquitous" atau "Pragmatic"...'
-            className="w-full rounded-xl border-2 border-slate-200 bg-slate-50/70 px-4 py-3 text-base font-bold text-slate-800 placeholder:text-slate-400 focus:border-[#1CB0F6] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           />
           {word.trim() && (
             <button
               type="button"
               onClick={() => speakEnglish(word)}
               title="Dengarkan pelafalan"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-sky-50 hover:text-[#1CB0F6]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-indigo-50 hover:text-indigo-600"
             >
-              <Volume2 className="h-5 w-5" />
+              <Volume2 className="h-4 w-4" />
             </button>
           )}
         </div>
@@ -234,7 +234,7 @@ export function QuickAddVocab({
           value={context}
           onChange={(e) => setContext(e.target.value as AutoFillContext)}
           aria-label="Konteks contoh kalimat"
-          className="rounded-xl border-2 border-slate-200 bg-white px-3.5 py-3 text-sm font-extrabold text-slate-700 focus:border-[#1CB0F6] focus:outline-none"
+          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
         >
           <option value="daily">Konteks: Harian</option>
           <option value="work">Konteks: Kerja</option>
@@ -243,7 +243,7 @@ export function QuickAddVocab({
 
         <TactileButton
           type="button"
-          variant="violet"
+          variant="primary"
           onClick={handleAutoFill}
           disabled={isAutoFilling}
           className="shrink-0"
@@ -267,12 +267,12 @@ export function QuickAddVocab({
 
       {/* Feedback alerts */}
       {errorMsg && (
-        <div className="mt-3 rounded-xl border-2 border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-bold text-rose-700">
+        <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-700">
           {errorMsg}
         </div>
       )}
       {successMsg && (
-        <div className="mt-3 flex items-center gap-2 rounded-xl border-2 border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-extrabold text-emerald-700">
+        <div className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           {successMsg}
         </div>
@@ -280,18 +280,18 @@ export function QuickAddVocab({
 
       {/* Skeleton loading state */}
       {isAutoFilling && (
-        <div className="mt-5 animate-pulse space-y-4 rounded-2xl border-2 border-violet-100 bg-violet-50/40 p-5">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-violet-600">
+        <div className="mt-5 animate-pulse space-y-4 rounded-2xl border border-indigo-100 bg-indigo-50/40 p-5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600">
             <Sparkles className="h-4 w-4 animate-spin" />
             Meracik phonetic, arti Indonesia, sinonim, dan contoh kalimat...
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="h-11 rounded-xl bg-violet-100" />
-            <div className="h-11 rounded-xl bg-violet-100" />
-            <div className="h-11 rounded-xl bg-violet-100" />
+            <div className="h-10 rounded-xl bg-indigo-100/80" />
+            <div className="h-10 rounded-xl bg-indigo-100/80" />
+            <div className="h-10 rounded-xl bg-indigo-100/80" />
           </div>
-          <div className="h-16 rounded-xl bg-violet-100/80" />
-          <div className="h-16 rounded-xl bg-violet-100/80" />
+          <div className="h-14 rounded-xl bg-indigo-100/60" />
+          <div className="h-14 rounded-xl bg-indigo-100/60" />
         </div>
       )}
 
@@ -299,25 +299,25 @@ export function QuickAddVocab({
       {isExpanded && !isAutoFilling && (
         <form
           onSubmit={handleSaveCard}
-          className="mt-5 space-y-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-4 sm:p-5"
+          className="mt-5 space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-black text-slate-700">Detail Flashcard</span>
+              <span className="text-sm font-bold text-slate-800">Detail Flashcard</span>
               {sourceBadge === 'cache' && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 ring-1 ring-blue-200">
                   <Database className="h-3 w-3" />
                   Instan dari Global Cache
                 </span>
               )}
               {sourceBadge === 'gemini' && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-extrabold text-violet-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
                   <Sparkles className="h-3 w-3" />
                   Diisi oleh Gemini AI
                 </span>
               )}
               {sourceBadge === 'mock' && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-extrabold text-amber-800">
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
                   Pratinjau AI Mock
                 </span>
               )}
@@ -325,7 +325,7 @@ export function QuickAddVocab({
             <button
               type="button"
               onClick={resetForm}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-extrabold text-slate-500 hover:bg-slate-200/70"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-200/70"
             >
               <X className="h-3.5 w-3.5" />
               Tutup
@@ -333,8 +333,8 @@ export function QuickAddVocab({
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="sm:col-span-1">
-              <label className="mb-1 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Phonetic (IPA)
               </label>
               <input
@@ -342,12 +342,12 @@ export function QuickAddVocab({
                 value={phonetic}
                 onChange={(e) => setPhonetic(e.target.value)}
                 placeholder="/rɪˈzɪl.jənt/"
-                className="w-full rounded-xl border-2 border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-700 focus:border-[#1CB0F6] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
 
-            <div className="sm:col-span-1">
-              <label className="mb-1 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Jenis Kata
               </label>
               <input
@@ -355,12 +355,12 @@ export function QuickAddVocab({
                 value={partOfSpeech}
                 onChange={(e) => setPartOfSpeech(e.target.value)}
                 placeholder="adjective, noun, verb..."
-                className="w-full rounded-xl border-2 border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-700 focus:border-[#1CB0F6] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
 
-            <div className="sm:col-span-1">
-              <label className="mb-1 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Sinonim (pisah koma)
               </label>
               <input
@@ -368,13 +368,13 @@ export function QuickAddVocab({
                 value={synonymsInput}
                 onChange={(e) => setSynonymsInput(e.target.value)}
                 placeholder="tough, adaptable, strong"
-                className="w-full rounded-xl border-2 border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-700 focus:border-[#1CB0F6] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Arti Bahasa Indonesia *
             </label>
             <input
@@ -383,49 +383,49 @@ export function QuickAddVocab({
               value={meaningId}
               onChange={(e) => setMeaningId(e.target.value)}
               placeholder="Contoh: Tangguh; cepat pulih dari kesulitan"
-              className="w-full rounded-xl border-2 border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:border-[#58CC02] focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 
           {/* Examples */}
           <div className="space-y-2.5">
-            <label className="block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Contoh Kalimat (Opsional)
             </label>
             {examples.map((ex, idx) => (
               <div
                 key={idx}
-                className="grid gap-2 rounded-xl border-2 border-slate-200 bg-white p-3 sm:grid-cols-2"
+                className="grid gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-2"
               >
                 <input
                   type="text"
                   value={ex.en}
                   onChange={(e) => updateExample(idx, 'en', e.target.value)}
                   placeholder={`Contoh kalimat Inggris #${idx + 1}`}
-                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-[#1CB0F6] focus:outline-none"
+                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
                 />
                 <input
                   type="text"
                   value={ex.id}
                   onChange={(e) => updateExample(idx, 'id', e.target.value)}
                   placeholder={`Terjemahan Indonesia #${idx + 1}`}
-                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 focus:border-[#1CB0F6] focus:outline-none"
+                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 focus:border-indigo-500 focus:outline-none"
                 />
               </div>
             ))}
           </div>
 
           {/* Deck selection & Save */}
-          <div className="flex flex-col items-stretch justify-between gap-3 border-t-2 border-slate-200 pt-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-stretch justify-between gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-2">
-              <label className="text-xs font-extrabold uppercase tracking-wide text-slate-500">
+              <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Simpan ke Deck:
               </label>
               {decks.length > 0 ? (
                 <select
                   value={selectedDeckId}
                   onChange={(e) => setSelectedDeckId(e.target.value)}
-                  className="rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm font-extrabold text-slate-700 focus:border-[#58CC02] focus:outline-none"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none"
                 >
                   {decks.map((deck) => (
                     <option key={deck.id} value={deck.id}>
@@ -437,7 +437,7 @@ export function QuickAddVocab({
                 <button
                   type="button"
                   onClick={onOpenCreateDeck}
-                  className="inline-flex items-center gap-1 rounded-xl border-2 border-dashed border-emerald-400 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-700"
+                  className="inline-flex items-center gap-1 rounded-xl border border-dashed border-indigo-400 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Buat Deck Pertama
@@ -450,7 +450,7 @@ export function QuickAddVocab({
               variant="primary"
               disabled={isSaving || decks.length === 0}
             >
-              <Plus className="h-4 w-4" strokeWidth={3} />
+              <Plus className="h-4 w-4" strokeWidth={2.5} />
               {isSaving ? 'Menyimpan...' : 'Simpan Kartu'}
             </TactileButton>
           </div>

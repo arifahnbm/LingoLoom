@@ -22,27 +22,27 @@ interface TactileButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const VARIANT_CLASSES: Record<TactileVariant, string> = {
   primary:
-    'bg-[#58CC02] hover:bg-[#52BF02] text-white border-b-4 border-[#46A302] active:border-b-0 active:translate-y-1',
+    'bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-700 hover:via-indigo-700 hover:to-blue-700 text-white shadow-sm shadow-indigo-500/25 hover:shadow-md hover:shadow-indigo-500/30 active:scale-[0.99]',
   secondary:
-    'bg-[#1CB0F6] hover:bg-[#14A3E8] text-white border-b-4 border-[#0284C7] active:border-b-0 active:translate-y-1',
+    'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/20 hover:shadow-md active:scale-[0.99]',
   amber:
-    'bg-[#FFC800] hover:bg-[#F5BF00] text-slate-900 border-b-4 border-[#D97706] active:border-b-0 active:translate-y-1',
+    'bg-amber-500 hover:bg-amber-600 text-white shadow-sm shadow-amber-500/20 active:scale-[0.99]',
   violet:
-    'bg-[#8B5CF6] hover:bg-[#7C3AED] text-white border-b-4 border-[#6D28D9] active:border-b-0 active:translate-y-1',
+    'bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-sm shadow-violet-500/25 hover:shadow-md active:scale-[0.99]',
   danger:
-    'bg-[#FF4B4B] hover:bg-[#F23D3D] text-white border-b-4 border-[#DC2626] active:border-b-0 active:translate-y-1',
+    'bg-rose-600 hover:bg-rose-700 text-white shadow-sm shadow-rose-500/20 active:scale-[0.99]',
   orange:
-    'bg-[#FF9600] hover:bg-[#ED8B00] text-white border-b-4 border-[#D97706] active:border-b-0 active:translate-y-1',
+    'bg-amber-500 hover:bg-amber-600 text-white shadow-sm shadow-amber-500/20 active:scale-[0.99]',
   outline:
-    'bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 border-b-4 active:border-b-2 active:translate-y-0.5',
+    'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-slate-300 shadow-sm active:scale-[0.99]',
   ghost:
-    'bg-transparent hover:bg-slate-100 text-slate-600 border-b-0 active:translate-y-0',
+    'bg-transparent hover:bg-slate-100 text-slate-600 hover:text-slate-900',
 };
 
 const SIZE_CLASSES: Record<TactileSize, string> = {
   sm: 'px-3.5 py-2 text-sm rounded-xl gap-1.5',
-  md: 'px-5 py-2.5 text-base rounded-xl gap-2',
-  lg: 'px-6 py-3.5 text-base md:text-lg rounded-2xl gap-2.5',
+  md: 'px-5 py-2.5 text-sm rounded-xl gap-2',
+  lg: 'px-6 py-3.5 text-base rounded-xl gap-2.5',
 };
 
 export function TactileButton({
@@ -57,7 +57,7 @@ export function TactileButton({
   return (
     <button
       disabled={disabled}
-      className={`inline-flex items-center justify-center font-extrabold tracking-tight transition-all select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1CB0F6] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 disabled:active:translate-y-0 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center font-semibold tracking-tight transition-all duration-150 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...props}
     >
       {children}

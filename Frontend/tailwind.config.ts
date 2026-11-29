@@ -9,24 +9,14 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-nunito)', 'ui-rounded', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-plus-jakarta)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
-        loom: {
-          bg: '#FFFDF9',
-          surface: '#F8FAFC',
-          emerald: '#58CC02',
-          emeraldDark: '#46A302',
-          sky: '#1CB0F6',
-          skyDark: '#0284C7',
-          amber: '#FFC800',
-          amberDark: '#D97706',
-          violet: '#8B5CF6',
-          violetDark: '#6D28D9',
-          coral: '#FF4B4B',
-          coralDark: '#DC2626',
-          orange: '#FF9600',
-          orangeDark: '#D97706',
+        brand: {
+          violet: '#7C3AED',
+          indigo: '#4F46E5',
+          blue: '#2563EB',
+          sky: '#0EA5E9',
         },
       },
     },

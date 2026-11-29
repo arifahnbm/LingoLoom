@@ -63,11 +63,11 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
   return (
     <article className="tactile-card overflow-hidden">
       {/* Mini Audio Player Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-7">
         <div className="flex flex-wrap items-center gap-2.5">
           <TactileButton
             type="button"
-            variant={isPlayingStory ? 'danger' : 'secondary'}
+            variant={isPlayingStory ? 'danger' : 'primary'}
             size="sm"
             onClick={handleToggleStoryAudio}
           >
@@ -85,16 +85,16 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
           </TactileButton>
 
           {/* Accent toggle */}
-          <div className="inline-flex rounded-xl border-2 border-slate-200 bg-white p-0.5 text-xs font-extrabold">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 text-xs font-semibold">
             {(['en-US', 'en-GB'] as SpeechAccent[]).map((acc) => (
               <button
                 key={acc}
                 type="button"
                 onClick={() => setAccent(acc)}
-                className={`rounded-lg px-2.5 py-1 transition-colors ${
+                className={`rounded-lg px-2.5 py-1 transition-all ${
                   accent === acc
-                    ? 'bg-[#1CB0F6] text-white'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-gradient-to-r from-violet-600 to-blue-600 text-white'
+                    : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 {acc === 'en-US' ? 'US' : 'UK'}
@@ -107,7 +107,7 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
             value={rate}
             onChange={(e) => setRate(Number(e.target.value))}
             aria-label="Kecepatan audio cerita"
-            className="rounded-xl border-2 border-slate-200 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-600 focus:border-[#1CB0F6] focus:outline-none"
+            className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 focus:border-indigo-500 focus:outline-none"
           >
             <option value={0.8}>0.8x Lambat</option>
             <option value={0.95}>1.0x Normal</option>
@@ -117,7 +117,7 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
 
         <TactileButton
           type="button"
-          variant={showTranslation ? 'amber' : 'outline'}
+          variant={showTranslation ? 'secondary' : 'outline'}
           size="sm"
           onClick={() => setShowTranslation((prev) => !prev)}
         >
@@ -128,17 +128,17 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
 
       {/* Story Canvas */}
       <div className="p-6 sm:p-8">
-        <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs font-black text-violet-700">
-          <Sparkles className="h-3.5 w-3.5" />
+        <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+          <Sparkles className="h-3.5 w-3.5 text-violet-600" />
           Klik kata yang disorot untuk melihat arti & audio
         </div>
 
-        <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-800 sm:text-3xl">
+        <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
           {story.title}
         </h2>
 
         {/* Interactive English paragraph */}
-        <p className="mt-5 text-lg font-semibold leading-[1.95] text-slate-700 sm:text-xl sm:leading-[2]">
+        <p className="mt-5 text-lg font-medium leading-[1.95] text-slate-700 sm:text-xl sm:leading-[2]">
           {segments.map((seg, idx) => {
             if (!seg.highlight) {
               return <React.Fragment key={idx}>{seg.text}</React.Fragment>;
@@ -155,10 +155,10 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
                     setSelectedWord(isSelected ? null : seg.highlight || null)
                   }
                   onMouseEnter={() => setSelectedWord(seg.highlight || null)}
-                  className={`mx-0.5 inline-flex items-center rounded-lg border-b-2 px-2 py-0.5 font-black transition-all ${
+                  className={`mx-0.5 inline-flex items-center rounded-lg px-2 py-0.5 font-bold transition-all ${
                     isSelected
-                      ? 'border-violet-600 bg-violet-600 text-white shadow-sm'
-                      : 'border-amber-300 bg-amber-100/90 text-amber-950 hover:bg-amber-200'
+                      ? 'bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow-sm'
+                      : 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/80 hover:bg-indigo-100'
                   }`}
                 >
                   {seg.text}
@@ -170,27 +170,27 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
 
         {/* Active Word Popover Card */}
         {selectedWord && (
-          <div className="mt-6 rounded-2xl border-2 border-violet-200 border-b-4 bg-violet-50/70 p-4 sm:p-5">
+          <div className="mt-6 rounded-2xl border border-indigo-200 bg-gradient-to-r from-violet-50/70 to-blue-50/70 p-4 sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xl font-black text-violet-950">
+                  <span className="text-lg font-extrabold text-slate-900">
                     {selectedWord.word}
                   </span>
                   <button
                     type="button"
                     onClick={() => handlePronounceWord(selectedWord.word)}
-                    className="inline-flex items-center gap-1 rounded-xl border-b-2 border-[#0284C7] bg-[#1CB0F6] px-3 py-1 text-xs font-extrabold text-white active:translate-y-0.5 active:border-b-0"
+                    className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-violet-600 to-blue-600 px-3 py-1 text-xs font-semibold text-white shadow-sm"
                   >
                     <Volume2 className="h-3.5 w-3.5" />
                     Dengar
                   </button>
                 </div>
-                <p className="mt-1.5 text-base font-extrabold text-slate-800">
+                <p className="mt-1.5 text-base font-bold text-slate-800">
                   {selectedWord.meaning_id}
                 </p>
                 {selectedWord.context_note && (
-                  <p className="mt-1 text-sm font-semibold text-violet-800/85">
+                  <p className="mt-1 text-sm font-medium text-slate-600">
                     {selectedWord.context_note}
                   </p>
                 )}
@@ -199,7 +199,7 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
               <button
                 type="button"
                 onClick={() => setSelectedWord(null)}
-                className="rounded-lg p-1 text-violet-400 hover:bg-violet-100 hover:text-violet-700"
+                className="rounded-lg p-1 text-slate-400 hover:bg-white/70 hover:text-slate-700"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -209,11 +209,11 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
 
         {/* Indonesian Translation Drawer */}
         {showTranslation && (
-          <div className="mt-6 rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-5">
-            <span className="text-xs font-black uppercase tracking-wider text-emerald-700">
+          <div className="mt-6 rounded-2xl border border-blue-200/80 bg-blue-50/50 p-5">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
               Terjemahan Bahasa Indonesia
             </span>
-            <p className="mt-2 text-base font-semibold leading-relaxed text-slate-700">
+            <p className="mt-2 text-base font-medium leading-relaxed text-slate-700">
               {story.story_id}
             </p>
           </div>
@@ -221,8 +221,8 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
 
         {/* Glossary Chips */}
         {story.target_words && story.target_words.length > 0 && (
-          <div className="mt-7 border-t-2 border-slate-100 pt-5">
-            <h3 className="mb-3 text-xs font-black uppercase tracking-wider text-slate-400">
+          <div className="mt-7 border-t border-slate-100 pt-5">
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
               Kata Target dalam Cerita Ini ({story.target_words.length})
             </h3>
             <div className="flex flex-wrap gap-2">
@@ -234,11 +234,11 @@ export function InteractiveStoryReader({ story }: InteractiveStoryReaderProps) {
                     setSelectedWord(item);
                     handlePronounceWord(item.word);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-200 border-b-4 bg-white px-3 py-1.5 text-sm font-extrabold text-slate-700 transition-all hover:border-amber-300 hover:bg-amber-50 active:translate-y-0.5 active:border-b-2"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:border-indigo-300 hover:bg-indigo-50/50"
                 >
-                  <Volume2 className="h-3.5 w-3.5 text-[#1CB0F6]" />
+                  <Volume2 className="h-3.5 w-3.5 text-indigo-600" />
                   <span>{item.word}</span>
-                  <span className="text-xs font-semibold text-slate-400">
+                  <span className="text-xs font-normal text-slate-400">
                     — {item.meaning_id}
                   </span>
                 </button>

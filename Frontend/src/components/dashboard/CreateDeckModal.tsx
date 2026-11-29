@@ -21,11 +21,11 @@ interface CreateDeckModalProps {
 }
 
 const COLOR_THEMES = [
-  { id: 'emerald', label: 'Hijau', swatch: 'bg-[#58CC02] border-[#46A302]' },
-  { id: 'sky', label: 'Biru', swatch: 'bg-[#1CB0F6] border-[#0284C7]' },
-  { id: 'amber', label: 'Kuning', swatch: 'bg-[#FFC800] border-[#D97706]' },
-  { id: 'violet', label: 'Ungu', swatch: 'bg-[#8B5CF6] border-[#6D28D9]' },
-  { id: 'coral', label: 'Koral', swatch: 'bg-[#FF4B4B] border-[#DC2626]' },
+  { id: 'violet', label: 'Ungu-Biru', swatch: 'bg-gradient-to-br from-violet-600 to-blue-600' },
+  { id: 'sky', label: 'Biru Modern', swatch: 'bg-gradient-to-br from-blue-600 to-sky-500' },
+  { id: 'emerald', label: 'Indigo', swatch: 'bg-gradient-to-br from-indigo-600 to-violet-600' },
+  { id: 'amber', label: 'Royal Ungu', swatch: 'bg-gradient-to-br from-purple-600 to-indigo-600' },
+  { id: 'coral', label: 'Fuchsia', swatch: 'bg-gradient-to-br from-fuchsia-600 to-violet-600' },
 ];
 
 const ICON_OPTIONS = [
@@ -41,7 +41,7 @@ const ICON_OPTIONS = [
 export function CreateDeckModal({ isOpen, onClose, onCreated }: CreateDeckModalProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [colorTheme, setColorTheme] = useState('emerald');
+  const [colorTheme, setColorTheme] = useState('violet');
   const [icon, setIcon] = useState('book-open');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -66,7 +66,7 @@ export function CreateDeckModal({ isOpen, onClose, onCreated }: CreateDeckModalP
       });
       setTitle('');
       setDescription('');
-      setColorTheme('emerald');
+      setColorTheme('violet');
       setIcon('book-open');
       onCreated();
       onClose();
@@ -81,7 +81,7 @@ export function CreateDeckModal({ isOpen, onClose, onCreated }: CreateDeckModalP
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm">
       <div className="tactile-card w-full max-w-md p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-xl font-black text-slate-800">Buat Deck Baru</h3>
+          <h3 className="text-xl font-bold tracking-tight text-slate-900">Buat Deck Baru</h3>
           <button
             type="button"
             onClick={onClose}
@@ -93,7 +93,7 @@ export function CreateDeckModal({ isOpen, onClose, onCreated }: CreateDeckModalP
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Nama Deck *
             </label>
             <input
@@ -102,12 +102,12 @@ export function CreateDeckModal({ isOpen, onClose, onCreated }: CreateDeckModalP
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Misal: Kosa Kata IELTS / Interview Kerja"
-              className="w-full rounded-xl border-2 border-slate-200 px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:border-[#58CC02] focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Deskripsi Singkat
             </label>
             <textarea
@@ -115,12 +115,12 @@ export function CreateDeckModal({ isOpen, onClose, onCreated }: CreateDeckModalP
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Catatan singkat isi kosa kata di deck ini..."
-              className="w-full rounded-xl border-2 border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-[#58CC02] focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Warna Tema
             </label>
             <div className="flex flex-wrap gap-2.5">
@@ -130,9 +130,9 @@ export function CreateDeckModal({ isOpen, onClose, onCreated }: CreateDeckModalP
                   type="button"
                   onClick={() => setColorTheme(c.id)}
                   title={c.label}
-                  className={`h-9 w-9 rounded-xl border-b-4 transition-transform ${c.swatch} ${
+                  className={`h-9 w-9 rounded-xl shadow-sm transition-transform ${c.swatch} ${
                     colorTheme === c.id
-                      ? 'scale-110 ring-2 ring-slate-800 ring-offset-2'
+                      ? 'scale-110 ring-2 ring-indigo-600 ring-offset-2'
                       : 'opacity-80 hover:opacity-100'
                   }`}
                 />
@@ -141,7 +141,7 @@ export function CreateDeckModal({ isOpen, onClose, onCreated }: CreateDeckModalP
           </div>
 
           <div>
-            <label className="mb-2 block text-xs font-extrabold uppercase tracking-wide text-slate-500">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Ikon Kategori
             </label>
             <div className="grid grid-cols-4 gap-2">
@@ -150,9 +150,9 @@ export function CreateDeckModal({ isOpen, onClose, onCreated }: CreateDeckModalP
                   key={id}
                   type="button"
                   onClick={() => setIcon(id)}
-                  className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-xs font-extrabold transition-all ${
+                  className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-xs font-semibold transition-all ${
                     icon === id
-                      ? 'border-[#1CB0F6] bg-sky-50 text-[#0284C7]'
+                      ? 'border-indigo-400 bg-indigo-50 text-indigo-700'
                       : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
                   }`}
                 >
@@ -164,7 +164,7 @@ export function CreateDeckModal({ isOpen, onClose, onCreated }: CreateDeckModalP
           </div>
 
           {error && (
-            <div className="rounded-xl border-2 border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700">
               {error}
             </div>
           )}
