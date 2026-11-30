@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
@@ -8,6 +8,12 @@ const plusJakarta = Plus_Jakarta_Sans({
   variable: '--font-plus-jakarta',
   display: 'swap',
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+};
 
 export const metadata: Metadata = {
   title: 'LingoLoop — Hafal Kosa Kata Inggris Tanpa Gampang Lupa',
@@ -22,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={plusJakarta.variable}>
-      <body className="min-h-screen bg-white font-sans text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-950">
+      <body className="min-h-screen overflow-x-hidden bg-white font-sans text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-950">
         {children}
       </body>
     </html>
