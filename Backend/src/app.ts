@@ -28,7 +28,13 @@ export function createApp() {
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+        if (
+          !origin ||
+          allowedOrigins.includes(origin) ||
+          allowedOrigins.includes('*') ||
+          origin.startsWith('chrome-extension://') ||
+          origin.startsWith('moz-extension://')
+        ) {
           callback(null, true);
           return;
         }

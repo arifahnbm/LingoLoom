@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LingoLoop — Vocab Clipper</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Header -->
+      <header class="header">
+        <div class="brand-wrap">
+          <div class="brand-icon" aria-hidden="true">L</div>
+          <div>
+            <div class="brand-name">Lingo<span>Loop</span></div>
+            <div class="brand-sub">Vocab Clipper</div>
+          </div>
+        </div>
+        <span id="status-badge" class="status-badge checking">
+          <span class="status-dot"></span>
+          <span id="status-text">Mengecek...</span>
+        </span>
+      </header>
+
+      <!-- Global Feedback Alert -->
+      <div id="global-alert" class="alert hidden"></div>
+
+      <!-- View 1: Login -->
+      <section id="login-view" class="panel hidden">
+        <div class="panel-intro">
+          <h1>Masuk ke LingoLoop</h1>
+          <p>Simpan kosakata Inggris dari website mana pun langsung ke Deck pribadimu.</p>
+        </div>
+
+        <form id="login-form" class="form">
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input
+              id="login-email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="nama@email.com"
+            />
+          </div>
+
+          <div class="field">
+            <label for="login-password">Kata Sandi</label>
+            <input
+              id="login-password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Masukkan kata sandi"
+            />
+          </div>
+
+          <button type="submit" id="login-submit" class="btn-primary">
+            Masuk
+          </button>
+        </form>
+      </section>
+
+      <!-- View 2: Logged In -->
+      <section id="dashboard-view" class="panel hidden">
+        <!-- Account Card -->
+        <div class="card account-card">
+          <div class="account-info">
+            <span class="account-label">Akun Aktif</span>
+            <span id="user-email" class="account-email">-</span>
+          </div>
+          <button type="button" id="logout-btn" class="btn-ghost-danger">
+            Logout
+          </button>
+        </div>
+
+        <!-- Default Deck Selector -->
+        <div class="card">
+          <div class="card-row-between">
+            <label for="default-deck-select" class="field-label">Default Deck</label>
+            <button type="button" id="refresh-decks-btn" class="link-btn">Muat Ulang</button>
+          </div>
+          <select id="default-deck-select" class="select-input">
+            <option value="">Memuat daftar deck...</option>
+          </select>
+        </div>
+
+        <!-- Floating Button Toggle -->
+        <div class="card toggle-card">
+          <div>
+            <div class="toggle-title">Aktifkan Tombol Melayang</div>
+            <div class="toggle-sub">Munculkan "+ LingoLoop" saat menyorot teks</div>
+          </div>
+          <label class="switch">
+            <input id="floating-toggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- Quick Add Manual -->
+        <div class="card">
+          <label for="quick-word-input" class="field-label">Quick Add Kosakata</label>
+          <p class="card-hint">Ketik 1 kata bahasa Inggris — AI otomatis melengkapi arti &amp; contohnya.</p>
+          <form id="quick-add-form" class="quick-form">
+            <input
+              id="quick-word-input"
+              type="text"
+              placeholder='Contoh: "Resilient"'
+              autocomplete="off"
+            />
+            <button type="submit" id="quick-add-btn" class="btn-primary btn-sm">
+              Simpan
+            </button>
+          </form>
+          <div id="quick-feedback" class="quick-feedback hidden"></div>
+        </div>
+
+        <!-- Dashboard Shortcut -->
+        <button type="button" id="open-dashboard-btn" class="btn-outline">
+          Buka Dashboard LingoLoop ↗
+        </button>
+      </section>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
