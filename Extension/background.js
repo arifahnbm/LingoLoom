@@ -145,6 +145,99 @@ async function loginWithEmailPassword(email, password) {
   return { user, decks };
 }
 
+async function loginWithGoogle() {
+  const cfg = assertSupabaseConfigured();
+  if (!chrome.identity || typeof chrome.identity.launchWebAuthFlow !== 'function') {
+    throw new Error('Browser tidak mendukung login Google (chrome.identity).');
+  }
+
+  const redirectTo = chrome.identity.getRedirectURL();
+  const authUrl = `${cfg.SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(
+    redirectTo
+  )}`;
+
+  const callbackUrl = await new Promise((resolve, reject) => {
+    chrome.identity.launchWebAuthFlow(
+      { url: authUrl, interactive: true },
+      (responseUrl) => {
+        if (chrome.runtime.lastError) {
+          reject(new Error(chrome.runtime.lastError.message));
+          return;
+        }
+        if (!responseUrl) {
+          reject(new Error('Login Google dibatalkan.'));
+          return;
+        }
+        resolve(responseUrl);
+      }
+    );
+  });
+
+  const parsed = new URL(callbackUrl);
+  const hashParams = new URLSearchParams(parsed.hash.replace(/^#/, ''));
+  const queryParams = parsed.searchParams;
+
+  const oauthError =
+    hashParams.get('error_description') ||
+    queryParams.get('error_description') ||
+    hashParams.get('error') ||
+    queryParams.get('error');
+  if (oauthError) {
+    throw new Error(`Login Google gagal: ${oauthError}`);
+  }
+
+  const accessToken = hashParams.get('access_token');
+  const refreshToken = hashParams.get('refresh_token') || '';
+
+  if (!accessToken) {
+    throw new Error(
+      `Token login Google tidak ditemukan. Pastikan "${redirectTo}" sudah ditambahkan di Supabase → Authentication → URL Configuration → Redirect URLs.`
+    );
+  }
+
+  // Ambil profil user dari Supabase Auth
+  const userRes = await fetch(`${cfg.SUPABASE_URL}/auth/v1/user`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      apikey: cfg.SUPABASE_ANON_KEY,
+    },
+  });
+  const userData = await userRes.json().catch(() => ({}));
+  if (!userRes.ok || !userData.id) {
+    throw new Error('Gagal memverifikasi profil akun Google di Supabase.');
+  }
+
+  const user = {
+    id: userData.id || '',
+    email: userData.email || '',
+    full_name:
+      userData.user_metadata?.full_name ||
+      userData.user_metadata?.name ||
+      '',
+  };
+
+  await setStorage({
+    access_token: accessToken,
+    refresh_token: refreshToken,
+    user,
+  });
+
+  let decks = [];
+  try {
+    const decksData = await authorizedBackendFetch('/api/decks');
+    decks = decksData.decks || [];
+    const stored = await getStorage(['default_deck_id']);
+    if (!stored.default_deck_id && decks.length > 0) {
+      await setStorage({ default_deck_id: decks[0].id });
+    }
+  } catch {
+    // Tetap berhasil login meski Backend sedang offline
+  }
+
+  return { user, decks };
+}
+
 async function refreshAccessToken() {
   const cfg = assertSupabaseConfigured();
   const { refresh_token } = await getStorage(['refresh_token']);
@@ -265,6 +358,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
             String(message.email || '').trim(),
             String(message.password || '')
           );
+          sendResponse({ ok: true, data: result });
+          break;
+        }
+
+        case 'LOGIN_GOOGLE': {
+          const result = await loginWithGoogle();
           sendResponse({ ok: true, data: result });
           break;
         }

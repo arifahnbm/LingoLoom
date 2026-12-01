@@ -3,7 +3,7 @@
   "name": "LingoLoop — Vocab Clipper",
   "version": "1.0.0",
   "description": "Sorot kosakata bahasa Inggris di website mana pun, lihat arti otomatis via AI, dan simpan langsung ke Deck LingoLoop.",
-  "permissions": ["storage", "contextMenus", "activeTab"],
+  "permissions": ["storage", "contextMenus", "activeTab", "identity"],
   "host_permissions": ["<all_urls>"],
   "icons": {
     "16": "icons/icon16.png",

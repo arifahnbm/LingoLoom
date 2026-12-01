@@ -11,6 +11,8 @@
   const loginEmail = document.getElementById('login-email');
   const loginPassword = document.getElementById('login-password');
   const loginSubmit = document.getElementById('login-submit');
+  const googleLoginBtn = document.getElementById('google-login-btn');
+  const googleLoginText = document.getElementById('google-login-text');
 
   const userEmailEl = document.getElementById('user-email');
   const logoutBtn = document.getElementById('logout-btn');
@@ -125,6 +127,33 @@
     } else {
       showLoginView();
     }
+  }
+
+  // Event: Login Google
+  if (googleLoginBtn) {
+    googleLoginBtn.addEventListener('click', async () => {
+      showAlert('', '');
+      googleLoginBtn.disabled = true;
+      if (googleLoginText) googleLoginText.textContent = 'Menghubungkan Google...';
+
+      const res = await sendMessage({ type: 'LOGIN_GOOGLE' });
+
+      googleLoginBtn.disabled = false;
+      if (googleLoginText) googleLoginText.textContent = 'Masuk dengan Google';
+
+      if (!res.ok) {
+        showAlert('error', res.error || 'Gagal masuk dengan Google.');
+        return;
+      }
+
+      const stateRes = await sendMessage({ type: 'GET_STATE' });
+      const floatingEnabled =
+        stateRes.ok && typeof stateRes.data?.floating_enabled === 'boolean'
+          ? stateRes.data.floating_enabled
+          : true;
+
+      await showDashboardView(res.data?.user, floatingEnabled);
+    });
   }
 
   // Event: Login Form
