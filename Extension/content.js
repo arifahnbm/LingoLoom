@@ -37,7 +37,7 @@
   // ==========================================================================
 
   function ensureShadowRoot() {
-    if (shadowRoot && document.body.contains(hostEl)) {
+    if (shadowRoot && hostEl && hostEl.isConnected) {
       return shadowRoot;
     }
 
