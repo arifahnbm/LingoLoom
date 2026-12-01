@@ -507,18 +507,25 @@
 
   function hidePill() {
     if (!shadowRoot) return;
-    const oldPill = shadowRoot.querySelector('.ll-pill');
-    if (oldPill) oldPill.remove();
+    shadowRoot.querySelectorAll('.ll-pill').forEach((el) => el.remove());
   }
 
-  function hidePopover() {
+  function hidePopover(clearSelection = false) {
     if (autoCloseTimer) {
       clearTimeout(autoCloseTimer);
       autoCloseTimer = null;
     }
-    if (!shadowRoot) return;
-    const oldPopover = shadowRoot.querySelector('.ll-popover');
-    if (oldPopover) oldPopover.remove();
+    hidePill();
+    if (shadowRoot) {
+      shadowRoot.querySelectorAll('.ll-popover').forEach((el) => el.remove());
+    }
+    if (clearSelection) {
+      try {
+        window.getSelection()?.removeAllRanges();
+      } catch {
+        // Abaikan jika browser membatasi clear selection
+      }
+    }
   }
 
   function showPill(rect) {
@@ -625,7 +632,7 @@
 
     root.appendChild(popover);
 
-    popover.querySelector('#ll-close-btn')?.addEventListener('click', () => hidePopover());
+    popover.querySelector('#ll-close-btn')?.addEventListener('click', () => hidePopover(true));
     popover.querySelector('#ll-speak-btn')?.addEventListener('click', () => speakWord(word));
 
     // Panggil Decks & AI Auto-Fill lewat background.js (bebas CORS/Mixed Content)
@@ -810,8 +817,9 @@
         </div>
       `;
 
+      hidePill();
       autoCloseTimer = setTimeout(() => {
-        hidePopover();
+        hidePopover(true);
       }, 1500);
     });
   }
@@ -823,6 +831,12 @@
   document.addEventListener('mouseup', (event) => {
     // Abaikan interaksi di dalam Shadow DOM kita sendiri
     if (hostEl && (event.target === hostEl || event.composedPath().includes(hostEl))) {
+      return;
+    }
+
+    // Jangan munculkan tombol "+ LingoLoop" baru jika popover sedang terbuka
+    if (shadowRoot && shadowRoot.querySelector('.ll-popover')) {
+      hidePill();
       return;
     }
 
@@ -873,7 +887,7 @@
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       hidePill();
-      hidePopover();
+      hidePopover(true);
     }
   });
 
