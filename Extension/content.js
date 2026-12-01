@@ -111,6 +111,9 @@
         pointer-events: auto;
         width: 348px;
         max-width: calc(100vw - 24px);
+        max-height: calc(100vh - 24px);
+        display: flex;
+        flex-direction: column;
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
         border-radius: 16px;
@@ -224,6 +227,10 @@
 
       .ll-body {
         padding: 14px 16px 16px;
+        overflow-y: auto;
+        flex: 1 1 auto;
+        min-height: 0;
+        overscroll-behavior: contain;
       }
 
       .ll-loading {
@@ -573,7 +580,7 @@
 
   function positionPopover(popoverEl, rect) {
     const width = Math.min(348, window.innerWidth - 24);
-    const estimatedHeight = 340;
+    const estimatedHeight = Math.min(430, window.innerHeight - 24);
     const margin = 10;
 
     let left = rect
@@ -581,10 +588,13 @@
       : window.innerWidth / 2 - width / 2;
     left = Math.max(12, Math.min(window.innerWidth - width - 12, left));
 
-    let top = rect ? rect.bottom + margin : 72;
-    if (top + estimatedHeight > window.innerHeight - 12 && rect) {
-      const above = rect.top - estimatedHeight - margin;
-      top = above >= 12 ? above : Math.max(12, window.innerHeight - estimatedHeight - 12);
+    let top = rect ? rect.bottom + margin : 24;
+    if (top + estimatedHeight > window.innerHeight - 12) {
+      if (rect && rect.top - estimatedHeight - margin >= 12) {
+        top = rect.top - estimatedHeight - margin;
+      } else {
+        top = Math.max(12, window.innerHeight - estimatedHeight - 12);
+      }
     }
 
     popoverEl.style.left = `${Math.round(left)}px`;
